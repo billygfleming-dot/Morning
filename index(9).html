@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f3f5f9" />
+<title>My Day — Personal Command Center</title>
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="My Day" />
+<meta name="description" content="A private personal morning command center for schedule, weather, workouts, family, news, sports, markets, tasks, and daily priorities." />
+<style>
+:root{
+  --bg:#f3f5f9;--surface:#ffffff;--surface-2:#f8fafc;--text:#172033;--muted:#667085;--line:#e6eaf0;
+  --accent:#2563eb;--accent-soft:#eaf1ff;--green:#17865a;--green-soft:#eaf8f1;--amber:#b66a08;--amber-soft:#fff6e7;
+  --red:#c13b45;--red-soft:#fff0f1;--purple:#7452cc;--purple-soft:#f1edff;--shadow:0 10px 35px rgba(31,41,55,.07);
+  --radius:22px;--radius-sm:15px;--max:1600px;
+}
+html[data-theme="dark"]{
+  --bg:#0d1119;--surface:#151b26;--surface-2:#1a2230;--text:#edf2f7;--muted:#9ca8ba;--line:#283244;
+  --accent:#73a4ff;--accent-soft:#1c2d4f;--green:#5cd09e;--green-soft:#17372c;--amber:#f2bd68;--amber-soft:#3a2d18;
+  --red:#ff8990;--red-soft:#3b2025;--purple:#ae98ff;--purple-soft:#2b2548;--shadow:0 12px 40px rgba(0,0,0,.26)
+}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:var(--max);margin:0 auto;padding:28px 28px 56px}
+.topbar{display:flex;gap:20px;justify-content:space-between;align-items:flex-start;margin-bottom:18px}.eyebrow{font-size:.76rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(2.1rem,4vw,4.5rem);line-height:.98;letter-spacing:-.055em;margin:7px 0 10px}.date-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;color:var(--muted);font-weight:650}.live-dot{width:8px;height:8px;background:var(--green);border-radius:999px;box-shadow:0 0 0 5px var(--green-soft)}
+.top-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:10px 13px;border-radius:12px;font-weight:760;box-shadow:0 3px 12px rgba(20,30,50,.03)}.btn:hover{transform:translateY(-1px)}.btn.primary{background:var(--text);color:var(--surface);border-color:var(--text)}.btn.icon{width:42px;height:42px;padding:0;display:grid;place-items:center;font-size:1.05rem}.btn.subtle{background:var(--surface-2);box-shadow:none}
+.briefing{background:linear-gradient(135deg,var(--text),#28344b);color:white;padding:24px 26px;border-radius:var(--radius);box-shadow:var(--shadow);display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;margin-bottom:18px;overflow:hidden;position:relative}.briefing:after{content:"";width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.06);position:absolute;right:-100px;top:-120px}.briefing h2{font-size:1.05rem;margin:0 0 7px}.briefing p{font-size:1.08rem;margin:0;max-width:1050px;color:#eef3fb}.briefing .status{font-size:.78rem;color:#bbc6d6;white-space:nowrap}
+.alerts{display:none;gap:9px;overflow:auto;padding:0 0 16px}.alert{min-width:260px;border-radius:15px;padding:12px 14px;border:1px solid var(--line);background:var(--surface);box-shadow:0 4px 18px rgba(20,30,50,.04)}.alert strong{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase}.alert p{margin:4px 0 0;font-size:.9rem}.alert.warn{background:var(--amber-soft);border-color:color-mix(in srgb,var(--amber) 18%, transparent)}.alert.danger{background:var(--red-soft);border-color:color-mix(in srgb,var(--red) 18%, transparent)}
+.glance{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}.metric{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:15px 16px;box-shadow:var(--shadow);min-height:104px}.metric .label{font-size:.7rem;font-weight:850;color:var(--muted);letter-spacing:.09em;text-transform:uppercase}.metric .value{font-weight:820;margin-top:8px;font-size:1.02rem;line-height:1.24}.metric .sub{font-size:.82rem;color:var(--muted);margin-top:5px}.metric.urgent{background:var(--red-soft)}.metric.accent{background:var(--accent-soft)}
+.dashboard{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(420px,1.35fr) minmax(300px,.95fr);gap:18px;align-items:start}.column{display:grid;gap:18px}.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:19px;box-shadow:var(--shadow)}.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.card-title{font-size:1rem;font-weight:850;letter-spacing:-.02em;margin:0}.card-kicker{font-size:.68rem;font-weight:850;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:3px}.link-btn{background:none;border:0;color:var(--accent);font-size:.82rem;font-weight:800;padding:3px 0}
+.empty{padding:18px 14px;background:var(--surface-2);border:1px dashed var(--line);border-radius:15px;text-align:center;color:var(--muted);font-size:.88rem}.divider{height:1px;background:var(--line);margin:14px 0}
+.weather-main{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.temp{font-size:3.3rem;font-weight:800;letter-spacing:-.07em;line-height:1}.weather-cond{font-weight:760;margin-top:5px}.weather-meta{font-size:.83rem;color:var(--muted);margin-top:5px}.weather-icon{font-size:2.7rem}.weather-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:14px}.weather-stat{background:var(--surface-2);border-radius:13px;padding:10px}.weather-stat b{display:block;font-size:.95rem}.weather-stat span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:800}.impact{margin-top:13px;border-radius:14px;padding:12px 13px;background:var(--green-soft);font-size:.85rem}.impact.warn{background:var(--amber-soft)}.hourly{display:flex;gap:8px;overflow-x:auto;padding-bottom:3px;margin-top:14px}.hour{min-width:63px;text-align:center;background:var(--surface-2);border-radius:13px;padding:9px 5px;font-size:.75rem}.hour .h-temp{font-size:.93rem;font-weight:820;margin:5px 0}.hour .rain{color:var(--accent);font-weight:750}
+.next-event{text-align:center;padding:10px 5px 2px}.next-event .count{font-size:clamp(2rem,4vw,3.8rem);font-weight:900;letter-spacing:-.07em;margin:7px 0 0}.next-event .name{font-weight:850;font-size:1.05rem}.next-event .when{font-size:.86rem;color:var(--muted);margin-top:5px}.leave-pill{display:inline-flex;margin-top:12px;padding:8px 11px;border-radius:99px;background:var(--amber-soft);color:var(--amber);font-weight:850;font-size:.78rem}
+.timeline{position:relative;margin-left:6px}.tl-item{display:grid;grid-template-columns:72px 18px 1fr;gap:8px;min-height:66px}.tl-time{font-size:.78rem;color:var(--muted);font-weight:750;padding-top:1px;text-align:right}.tl-rail{position:relative}.tl-rail:before{content:"";position:absolute;left:8px;top:5px;bottom:-7px;width:2px;background:var(--line)}.tl-item:last-child .tl-rail:before{display:none}.dot{width:12px;height:12px;border:3px solid var(--surface);background:var(--accent);border-radius:50%;position:absolute;left:3px;top:4px;box-shadow:0 0 0 1px var(--accent)}.tl-content{padding-bottom:15px}.tl-content b{font-size:.9rem}.tl-content p{margin:2px 0 0;color:var(--muted);font-size:.78rem}.tl-item.family .dot{background:var(--purple);box-shadow:0 0 0 1px var(--purple)}.tl-item.fitness .dot{background:var(--green);box-shadow:0 0 0 1px var(--green)}
+.event{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:start;padding:11px 0;border-bottom:1px solid var(--line)}.event:last-child{border-bottom:0}.event-time{font-size:.77rem;color:var(--muted);font-weight:760}.event-name{font-weight:800;font-size:.91rem}.event-detail{font-size:.76rem;color:var(--muted);margin-top:2px}.tag{font-size:.68rem;padding:4px 7px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:830;white-space:nowrap}.tag.family{background:var(--purple-soft);color:var(--purple)}.tag.fitness{background:var(--green-soft);color:var(--green)}
+.workout-feature{padding:14px;border-radius:17px;background:var(--green-soft)}.workout-feature .wo-name{font-size:1.05rem;font-weight:860;margin:4px 0}.workout-feature .wo-meta{color:var(--muted);font-size:.8rem}.workout-feature .recommend{margin-top:10px;font-size:.82rem;font-weight:750}.week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}.daybox{min-width:0;text-align:center;padding:8px 3px;border-radius:12px;background:var(--surface-2)}.daybox.today{outline:2px solid var(--accent);background:var(--accent-soft)}.daybox .d{font-size:.64rem;color:var(--muted);font-weight:850}.daybox .w{font-size:.69rem;font-weight:760;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person{padding:12px;border-radius:15px;background:var(--surface-2);margin-top:8px}.person-head{display:flex;justify-content:space-between;gap:10px}.person-head b{font-size:.92rem}.person .detail{font-size:.8rem;color:var(--muted);margin-top:3px}
+.priorities{counter-reset:p}.priority-row{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:center;margin:9px 0}.priority-row:before{counter-increment:p;content:counter(p);width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:.75rem;font-weight:900}.editable{width:100%;border:1px solid transparent;background:var(--surface-2);padding:9px 10px;border-radius:11px;color:var(--text);outline:0}.editable:focus{border-color:var(--accent);background:var(--surface)}
+.check-row,.task-row,.pack-row{display:flex;align-items:flex-start;gap:9px;padding:7px 2px}.check-row input,.task-row input{margin-top:4px;accent-color:var(--accent)}.check-row.done span,.task-row.done .task-name{text-decoration:line-through;color:var(--muted)}.task-main{flex:1}.task-name{font-size:.88rem;font-weight:700}.task-meta{font-size:.7rem;color:var(--muted);margin-top:1px}.priority-high{color:var(--red);font-weight:820}.section-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:850;margin:13px 0 4px}.mini-btn{border:0;background:var(--surface-2);border-radius:9px;padding:5px 8px;color:var(--muted);font-weight:800;font-size:.72rem}
+.free-window{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.free-window:last-child{border-bottom:0}.free-window b{font-size:.88rem}.free-window span{font-size:.76rem;color:var(--muted)}
+.quick-links{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.quick-link{text-decoration:none;color:var(--text);background:var(--surface-2);border-radius:13px;padding:11px 8px;text-align:center;font-size:.75rem;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.quick-link:hover{outline:1px solid var(--accent)}
+.tomorrow{display:grid;gap:8px}.tomorrow-line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.84rem}.tomorrow-line:last-child{border-bottom:0}.tomorrow-line span{color:var(--muted)}
+.full{grid-column:1/-1}.footer-note{text-align:center;color:var(--muted);font-size:.74rem;margin-top:24px}
+/* modal */
+.modal-wrap{display:none;position:fixed;inset:0;background:rgba(12,16,24,.48);backdrop-filter:blur(7px);z-index:20;align-items:center;justify-content:center;padding:20px}.modal-wrap.open{display:flex}.modal{width:min(680px,100%);max-height:90vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 90px rgba(0,0,0,.28);padding:22px}.modal h3{margin:0;font-size:1.2rem}.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}.field label{display:block;font-size:.71rem;color:var(--muted);font-weight:820;margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:11px;padding:10px;outline:0}.field textarea{min-height:84px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}.span2{grid-column:1/-1}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}.settings-tabs{display:flex;gap:7px;overflow:auto;margin:15px 0}.settings-tabs button{border:0;border-radius:99px;padding:8px 10px;background:var(--surface-2);color:var(--muted);font-weight:800;font-size:.78rem}.settings-tabs button.active{background:var(--accent-soft);color:var(--accent)}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--text);color:var(--surface);padding:11px 14px;border-radius:12px;font-weight:700;font-size:.82rem;z-index:30;opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:none}
+@media(max-width:1180px){.dashboard{grid-template-columns:1fr 1fr}.column.center{grid-column:1/-1;grid-row:1}.glance{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:780px){.app{padding:18px 14px 38px}.topbar{flex-direction:column}.top-actions{justify-content:flex-start}.briefing{grid-template-columns:1fr}.briefing .status{display:none}.glance{display:flex;overflow:auto;padding-bottom:3px}.metric{min-width:175px}.dashboard{grid-template-columns:1fr}.column.center{grid-column:auto;grid-row:auto}.column{display:contents}.card{margin-bottom:14px}.card.next-card{order:-10}.card.weather-card{order:-9}.card.calendar-card{order:-8}.card.family-card{order:-7}.card.fitness-card{order:-6}.form-grid{grid-template-columns:1fr}.span2{grid-column:auto}.quick-links{grid-template-columns:repeat(3,1fr)}h1{font-size:2.7rem}}
+
+/* News, markets & sports command center */
+.live-scorebar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:9px 11px;margin:0 0 18px;box-shadow:var(--shadow);overflow:hidden}.ticker-label{font-size:.68rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--red);white-space:nowrap}.ticker-window{overflow:hidden;min-width:0;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}.ticker-track{display:flex;gap:26px;width:max-content;align-items:center;animation:sportsTicker 42s linear infinite}.ticker-track:hover{animation-play-state:paused}.ticker-item{display:flex;gap:8px;align-items:center;white-space:nowrap;font-size:.82rem;font-weight:760}.ticker-item .league{font-size:.64rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}.ticker-item.live .score-state{color:var(--red);font-weight:900}.ticker-item.final .score-state{color:var(--muted)}@keyframes sportsTicker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.info-hub{margin-top:22px}.hub-head{display:flex;justify-content:space-between;gap:16px;align-items:end;margin:0 2px 12px}.hub-head h2{margin:2px 0 0;font-size:1.55rem;letter-spacing:-.035em}.hub-sub{font-size:.82rem;color:var(--muted);max-width:720px}.hub-actions{display:flex;gap:8px;flex-wrap:wrap}.hub-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}.hub-card{grid-column:span 4;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:var(--shadow);min-width:0}.hub-card.wide{grid-column:span 8}.hub-card.full{grid-column:1/-1}.hub-card.market-card{overflow:hidden}.hub-card .card-head{margin-bottom:11px}.news-list{display:grid;gap:0}.news-item{display:block;text-decoration:none;color:var(--text);padding:11px 0;border-top:1px solid var(--line)}.news-item:first-child{border-top:0;padding-top:2px}.news-item:hover .news-title{color:var(--accent)}.news-title{font-size:.9rem;font-weight:780;line-height:1.28;transition:.15s}.news-meta{font-size:.7rem;color:var(--muted);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap}.news-badge{display:inline-flex;align-items:center;padding:2px 6px;border-radius:999px;background:var(--surface-2);font-weight:760}.source-links{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.source-link{font-size:.72rem;font-weight:780;color:var(--accent);text-decoration:none;background:var(--accent-soft);padding:6px 8px;border-radius:9px}.data-note{font-size:.7rem;color:var(--muted);margin-top:9px}.score-grid{display:grid;gap:8px}.score-row{display:grid;grid-template-columns:58px 1fr auto;gap:9px;align-items:center;background:var(--surface-2);border:1px solid var(--line);padding:9px 10px;border-radius:12px}.score-league{font-size:.65rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}.score-matchup{font-size:.82rem;font-weight:800}.score-detail{font-size:.7rem;color:var(--muted);margin-top:2px}.score-num{font-size:.82rem;font-weight:900;text-align:right}.score-num.live{color:var(--red)}.league-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.filter-chip{border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-size:.68rem;font-weight:850;border-radius:999px;padding:5px 8px}.filter-chip.active{background:var(--text);color:var(--surface);border-color:var(--text)}.money-list{display:grid;gap:9px}.money-tip{display:grid;grid-template-columns:30px 1fr;gap:9px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}.money-tip:first-child{border-top:0;padding-top:0}.money-num{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;background:var(--green-soft);color:var(--green);font-weight:900;font-size:.72rem}.money-tip b{font-size:.82rem}.money-tip p{font-size:.74rem;color:var(--muted);margin:2px 0 0}.market-shell{min-height:170px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;padding:10px}.market-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.market-quote{display:block;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:11px;min-width:0;transition:.15s}.market-quote:hover{transform:translateY(-1px);border-color:var(--accent)}.market-quote-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.market-symbol{font-size:.9rem;font-weight:900}.market-name{font-size:.66rem;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.market-price{font-size:1.05rem;font-weight:900;letter-spacing:-.03em;margin-top:8px}.market-change{font-size:.72rem;font-weight:850;margin-top:1px}.market-change.up{color:var(--green)}.market-change.down{color:var(--red)}.spark{width:100%;height:38px;margin-top:6px;display:block}.market-mini-meta{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:.61rem;color:var(--muted)}.market-status{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 1px 9px;font-size:.69rem;color:var(--muted)}.market-status b{color:var(--text)}.market-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.market-link{color:var(--text);text-decoration:none;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:.72rem;font-weight:800}.refresh-stamp{font-size:.68rem;color:var(--muted)}@media(max-width:900px){.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.market-grid{grid-template-columns:1fr}}
+@media(max-width:1100px){.hub-card,.hub-card.wide{grid-column:span 6}}@media(max-width:720px){.live-scorebar{grid-template-columns:auto 1fr}.live-scorebar .link-btn{display:none}.hub-head{align-items:flex-start;flex-direction:column}.hub-card,.hub-card.wide{grid-column:1/-1}.ticker-track{animation-duration:32s}.hub-grid{gap:12px}}
+
+
+/* Personal operating system upgrades */
+.attention-master{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);gap:14px;margin:0 0 18px}.attention-card,.smart-actions-top{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}.attention-card{border-left:5px solid var(--red)}.attention-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.attention-head h2{margin:2px 0 0;font-size:1.15rem}.attention-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.attention-item{padding:10px 11px;border-radius:12px;background:var(--surface-2);font-size:.82rem;font-weight:720}.attention-item.urgent{background:var(--red-soft)}.attention-item.warn{background:var(--amber-soft)}.attention-item.good{background:var(--green-soft)}.smart-buttons{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.smart-btn{border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:12px;padding:10px;font-size:.75rem;font-weight:820;text-align:left}.smart-btn:hover{border-color:var(--accent)}.smart-output{margin-top:10px;padding:10px;border-radius:12px;background:var(--accent-soft);font-size:.78rem;display:none}.smart-output.show{display:block}
+.ops-hub{margin-top:22px}.ops-head{display:flex;justify-content:space-between;gap:12px;align-items:end;margin:0 2px 12px}.ops-head h2{margin:2px 0 0;font-size:1.55rem;letter-spacing:-.035em}.ops-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}.ops-card{grid-column:span 4;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:var(--shadow);min-width:0}.ops-card.wide{grid-column:span 8}.ops-card.full{grid-column:1/-1}.school-now{padding:13px;border-radius:14px;background:var(--accent-soft)}.school-now b{display:block;font-size:1rem}.school-next{margin-top:9px;font-size:.8rem;color:var(--muted)}.school-links,.action-links{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.action-link{display:inline-flex;text-decoration:none;color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:.72rem;font-weight:800}.commute-main{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:13px;border-radius:14px;background:var(--amber-soft)}.commute-time{font-size:1.65rem;font-weight:900;letter-spacing:-.05em}.commute-label{font-size:.72rem;color:var(--muted)}.commute-dest{font-size:.9rem;font-weight:800}.radar-frame{width:100%;height:280px;border:0;border-radius:14px;background:var(--surface-2)}.metric-editor{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.metric-input{background:var(--surface-2);border-radius:12px;padding:9px}.metric-input label{display:block;font-size:.66rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:850;margin-bottom:4px}.metric-input input{width:100%;border:0;background:transparent;color:var(--text);font-size:1rem;font-weight:820;outline:0}.progress{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:7px}.progress span{display:block;height:100%;background:var(--accent);border-radius:inherit}.privacy-note{font-size:.67rem;color:var(--muted);margin-top:9px}.change-list{display:grid;gap:8px}.change-item{padding:9px 10px;border-radius:11px;background:var(--surface-2);font-size:.78rem}.maintenance-row{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.maintenance-row:last-child{border-bottom:0}.maintenance-row.overdue .maint-name{color:var(--red)}.maint-name{font-size:.83rem;font-weight:800}.maint-meta{font-size:.7rem;color:var(--muted)}.email-tools{display:grid;gap:8px}.email-tool{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 10px;background:var(--surface-2);border-radius:11px;text-decoration:none;color:var(--text);font-size:.78rem}.email-tool b{font-size:.79rem}.favorite-note{font-size:.72rem;color:var(--muted);margin:8px 0}.news-item.top-story{background:var(--accent-soft);margin:0 -7px;padding:10px 7px;border-radius:10px;border-top:0}.news-rank{display:inline-flex;font-size:.6rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:3px}.score-row.favorite{outline:1px solid var(--amber);background:var(--amber-soft)}
+@media(max-width:1100px){.ops-card,.ops-card.wide{grid-column:span 6}.attention-master{grid-template-columns:1fr}}@media(max-width:720px){.attention-list{grid-template-columns:1fr}.smart-buttons{grid-template-columns:1fr 1fr}.ops-card,.ops-card.wide{grid-column:1/-1}.ops-grid{gap:12px}.metric-editor{grid-template-columns:1fr 1fr}.radar-frame{height:240px}}
+
+
+/* Personal web-app navigation */
+.app-nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:8px;padding:10px;margin:-10px 0 18px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(20,30,50,.06)}
+.nav-link{appearance:none;border:0;text-decoration:none;color:var(--muted);background:transparent;padding:9px 13px;border-radius:11px;font-weight:820;font-size:.84rem;white-space:nowrap}.nav-link:hover{background:var(--surface-2);color:var(--text)}.nav-link.active{background:var(--text);color:var(--surface)}
+.nav-spacer{flex:1}.nav-status{font-size:.73rem;color:var(--muted);padding:0 6px;white-space:nowrap}
+.route-page{display:none}.route-page.active{display:block}.page-shell{display:grid;gap:18px}.page-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:22px 2px 4px}.page-hero h2{font-size:clamp(1.7rem,3vw,2.7rem);letter-spacing:-.045em;margin:3px 0}.page-hero p{margin:0;color:var(--muted);max-width:800px}.settings-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.settings-panel{grid-column:span 6;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:19px;box-shadow:var(--shadow)}.settings-panel.wide{grid-column:1/-1}.settings-panel h3{margin:0 0 14px;font-size:1rem}.settings-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.settings-form .full{grid-column:1/-1}.settings-form label{display:block;font-size:.7rem;font-weight:850;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}.settings-form input,.settings-form select,.settings-form textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:11px;padding:10px 11px;outline:none}.settings-form textarea{min-height:150px;resize:vertical}.settings-form input:focus,.settings-form select:focus,.settings-form textarea:focus{border-color:var(--accent);background:var(--surface)}
+.finance-page-grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(520px,1.7fr);gap:18px;align-items:start}.finance-page-grid .card{margin:0}.data-tools{display:flex;gap:9px;flex-wrap:wrap}.status-box{padding:13px 14px;border-radius:13px;background:var(--surface-2);color:var(--muted);font-size:.82rem}.workout-table{width:100%;border-collapse:collapse}.workout-table td,.workout-table th{padding:9px 8px;border-bottom:1px solid var(--line);font-size:.82rem;text-align:left}.workout-table th{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+/* Routed visibility: home remains the decision-first dashboard. */
+body[data-view='home'] #newsMarketsSports,body[data-view='home'] #settingsPage,body[data-view='home'] #financePage{display:none!important}
+body[data-view='settings'] .briefing,body[data-view='settings'] .alerts,body[data-view='settings'] .glance,body[data-view='settings'] .attention-master,body[data-view='settings'] .live-scorebar,body[data-view='settings'] .dashboard,body[data-view='settings'] #personalOps,body[data-view='settings'] #newsMarketsSports,body[data-view='settings'] #financePage{display:none!important}
+body[data-view='settings'] #settingsPage{display:block!important}
+body[data-view='finance'] .briefing,body[data-view='finance'] .alerts,body[data-view='finance'] .glance,body[data-view='finance'] .attention-master,body[data-view='finance'] .live-scorebar,body[data-view='finance'] .dashboard,body[data-view='finance'] #personalOps,body[data-view='finance'] #newsMarketsSports,body[data-view='finance'] #settingsPage{display:none!important}
+body[data-view='finance'] #financePage{display:block!important}
+body[data-view='news'] .briefing,body[data-view='news'] .alerts,body[data-view='news'] .glance,body[data-view='news'] .attention-master,body[data-view='news'] .dashboard,body[data-view='news'] #personalOps,body[data-view='news'] #settingsPage,body[data-view='news'] #financePage{display:none!important}
+body[data-view='news'] #newsMarketsSports{display:block!important}
+body[data-view='news'] #newsMarketsSports .market-card,body[data-view='news'] #newsMarketsSports .money-card{display:none!important}
+@media(max-width:900px){.finance-page-grid{grid-template-columns:1fr}.settings-panel{grid-column:1/-1}.app-nav{overflow-x:auto;position:sticky}.nav-status{display:none}}
+@media(max-width:620px){.app{padding:18px 14px 44px}.topbar{align-items:flex-start}.top-actions{gap:6px}.top-actions .btn:not(.icon):not(.primary){display:none}.app-nav{margin-left:0;margin-right:0}.nav-link{padding:8px 10px}.settings-form{grid-template-columns:1fr}.settings-form .full{grid-column:auto}.page-hero{align-items:flex-start;flex-direction:column}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">Personal Morning Command Center</div>
+      <h1>Good Morning, Billy</h1>
+      <div class="date-row"><span class="live-dot"></span><span id="fullDate"></span><span>•</span><span id="clock"></span></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="addEventBtn">＋ Event</button>
+      <button class="btn" id="addWorkoutBtn">＋ Workout</button>
+      <button class="btn" id="demoBtn">Demo day</button>
+      <button class="btn" id="installBtn" style="display:none">Install My Day</button>
+      <button class="btn icon" id="themeBtn" title="Toggle theme">◐</button>
+      <button class="btn primary" id="settingsBtn">Settings</button>
+    </div>
+  </header>
+
+  <nav class="app-nav" aria-label="My Day navigation">
+    <a class="nav-link" href="#home" data-route="home">My Day</a>
+    <a class="nav-link" href="#settings" data-route="settings">Settings</a>
+    <a class="nav-link" href="#finance" data-route="finance">Finance</a>
+    <a class="nav-link" href="#news" data-route="news">News &amp; Sports</a>
+    <div class="nav-spacer"></div><div class="nav-status">Saved privately in this browser</div>
+  </nav>
+
+  <section class="briefing">
+    <div><h2>Daily Briefing</h2><p id="briefingText">Building your day…</p></div><div class="status">Updates from your saved dashboard data</div>
+  </section>
+  <section class="alerts" id="alerts"></section>
+  <section class="glance" id="glance"></section>
+
+
+
+  <section class="attention-master">
+    <article class="attention-card">
+      <div class="attention-head"><div><div class="card-kicker">Decision layer</div><h2>What Needs My Attention?</h2></div><span class="tag" id="attentionCount">0 items</span></div>
+      <div class="attention-list" id="masterAttention"><div class="attention-item good">Scanning today…</div></div>
+    </article>
+    <article class="smart-actions-top">
+      <div class="card-kicker">One-click decisions</div><h2 class="card-title">Smart Actions</h2>
+      <div class="smart-buttons" id="smartActionsTop">
+        <button class="smart-btn" data-smart="plan">Plan My Day</button><button class="smart-btn" data-smart="workout">Best Workout Time</button>
+        <button class="smart-btn" data-smart="bring">What Do I Bring?</button><button class="smart-btn" data-smart="forget">What Am I Forgetting?</button>
+      </div><div class="smart-output" id="smartOutput"></div>
+    </article>
+  </section>
+
+  <section class="live-scorebar" aria-label="Live sports ticker">
+    <div class="ticker-label">Live Sports</div>
+    <div class="ticker-window"><div class="ticker-track" id="sportsTicker"><div class="ticker-item"><span class="league">Scores</span><span>Loading today's games…</span></div></div></div>
+    <button class="link-btn" id="refreshSportsTop">Refresh</button>
+  </section>
+
+  <main class="dashboard">
+    <section class="column left">
+      <article class="card weather-card">
+        <div class="card-head"><div><div class="card-kicker">Conditions</div><h2 class="card-title">Weather</h2></div><button class="link-btn" id="refreshWeather">Refresh</button></div>
+        <div id="weatherContent"><div class="empty">Allow location access to load live weather.</div></div>
+      </article>
+
+      <article class="card fitness-card">
+        <div class="card-head"><div><div class="card-kicker">Training</div><h2 class="card-title">Workout Today</h2></div><button class="link-btn" id="editWorkoutLink">Schedule</button></div>
+        <div id="workoutToday"></div>
+        <div class="divider"></div>
+        <div class="card-kicker">Weekly Snapshot</div><div class="week-strip" id="weekStrip"></div>
+      </article>
+
+      <article class="card family-card">
+        <div class="card-head"><div><div class="card-kicker">Home team</div><h2 class="card-title">Family Today</h2></div></div>
+        <div id="familyToday"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><div><div class="card-kicker">Preparation</div><h2 class="card-title">Don't Forget</h2></div><button class="link-btn" id="addPackBtn">Add</button></div>
+        <div id="packingList"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><div><div class="card-kicker">Time you can use</div><h2 class="card-title">Available Today</h2></div></div>
+        <div id="freeTime"></div>
+      </article>
+    </section>
+
+    <section class="column center">
+      <article class="card calendar-card">
+        <div class="card-head"><div><div class="card-kicker">Whole day</div><h2 class="card-title">Day Timeline</h2></div><button class="link-btn" id="importIcsBtn">Import .ics</button></div>
+        <input type="file" id="icsFile" accept=".ics,text/calendar" hidden />
+        <div class="timeline" id="timeline"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><div><div class="card-kicker">Calendar</div><h2 class="card-title">Today's Events</h2></div><button class="link-btn" id="calendarAddLink">Add event</button></div>
+        <div id="calendarList"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><div><div class="card-kicker">Looking ahead</div><h2 class="card-title">Upcoming</h2></div></div>
+        <div id="upcoming"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><div><div class="card-kicker">Tomorrow</div><h2 class="card-title">Evening Preview</h2></div></div>
+        <div class="tomorrow" id="tomorrow"></div>
+      </article>
+    </section>
+
+    <section class="column right">
+      <article class="card next-card">
+        <div class="card-head"><div><div class="card-kicker">Countdown</div><h2 class="card-title">Next Event</h2></div></div>
+        <div id="nextEvent"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><div><div class="card-kicker">Focus</div><h2 class="card-title">Today's Big 3</h2></div></div>
+        <div class="priorities" id="big3"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><div><div class="card-kicker">Reset daily</div><h2 class="card-title">Morning Checklist</h2></div><button class="link-btn" id="resetChecklist">Reset</button></div>
+        <div id="checklist"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><div><div class="card-kicker">Action list</div><h2 class="card-title">Tasks & Reminders</h2></div><button class="link-btn" id="addTaskBtn">Add</button></div>
+        <div id="tasks"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><div><div class="card-kicker">Shortcuts</div><h2 class="card-title">Quick Links</h2></div></div>
+        <div class="quick-links" id="quickLinks"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><div><div class="card-kicker">Inbox triage</div><h2 class="card-title">Email Intelligence</h2></div><button class="link-btn" id="gmailSetup">Setup</button></div>
+        <div id="emailAttention"></div>
+      </article>
+    </section>
+  </main>
+
+
+  <section class="ops-hub" id="personalOps">
+    <div class="ops-head"><div><div class="card-kicker">Life systems</div><h2>Personal Operations</h2><div class="hub-sub">School, commute, nutrition, finances, weather radar, household maintenance, and changes since your last review.</div></div></div>
+    <div class="ops-grid">
+      <article class="ops-card"><div class="card-head"><div><div class="card-kicker">School day</div><h3 class="card-title">School Command Center</h3></div><button class="link-btn" id="configureSchool">Configure</button></div><div id="schoolCommand"></div><div class="school-links"><a class="action-link" href="https://classroom.google.com" target="_blank" rel="noopener">Google Classroom</a><a class="action-link" href="https://canvas.instructure.com" target="_blank" rel="noopener">Canvas</a><a class="action-link" href="https://drive.google.com" target="_blank" rel="noopener">Drive</a><a class="action-link" href="https://calendar.google.com" target="_blank" rel="noopener">Calendar</a></div></article>
+      <article class="ops-card"><div class="card-head"><div><div class="card-kicker">Travel</div><h3 class="card-title">Smart Commute</h3></div><button class="link-btn" id="configureCommute">Configure</button></div><div id="commuteCard"></div></article>
+      <article class="ops-card"><div class="card-head"><div><div class="card-kicker">Since last review</div><h3 class="card-title">What Changed?</h3></div><button class="link-btn" id="markReviewed">Mark reviewed</button></div><div class="change-list" id="changesCard"></div></article>
+      <article class="ops-card wide"><div class="card-head"><div><div class="card-kicker">Storm awareness</div><h3 class="card-title">Live Weather Radar</h3></div><a class="link-btn" id="openRadar" href="https://www.windy.com/" target="_blank" rel="noopener">Full radar</a></div><div id="radarCard"></div></article>
+      <article class="ops-card"><div class="card-head"><div><div class="card-kicker">Fuel & recovery</div><h3 class="card-title">Meals / Nutrition Today</h3></div></div><div id="nutritionCard"></div></article>
+      <article class="ops-card"><div class="card-head"><div><div class="card-kicker">Personal money</div><h3 class="card-title">Finance Snapshot</h3></div></div><div id="financeCard"></div><div class="privacy-note">Values are optional and stored only in this browser's local storage. No bank account is connected.</div></article>
+      <article class="ops-card"><div class="card-head"><div><div class="card-kicker">Home & life</div><h3 class="card-title">Maintenance</h3></div><button class="link-btn" id="addMaintenance">Add</button></div><div id="maintenanceCard"></div></article>
+      <article class="ops-card"><div class="card-head"><div><div class="card-kicker">Inbox</div><h3 class="card-title">Email Shortcuts</h3></div><a class="link-btn" href="https://mail.google.com" target="_blank" rel="noopener">Open Gmail</a></div><div class="email-tools"><a class="email-tool" href="https://mail.google.com/mail/u/0/#search/is%3Aunread+newer_than%3A2d" target="_blank" rel="noopener"><b>Unread since yesterday</b><span>Open →</span></a><a class="email-tool" href="https://mail.google.com/mail/u/0/#search/is%3Astarred+OR+is%3Aimportant" target="_blank" rel="noopener"><b>Important / starred</b><span>Open →</span></a><a class="email-tool" href="https://mail.google.com/mail/u/0/#search/has%3Auserlabels+newer_than%3A7d" target="_blank" rel="noopener"><b>Recent labeled mail</b><span>Open →</span></a></div><div class="privacy-note">Automatic inbox triage requires Google OAuth; the shortcuts work without storing credentials.</div></article>
+      <article class="ops-card"><div class="card-head"><div><div class="card-kicker">More decisions</div><h3 class="card-title">Smart Actions</h3></div></div><div class="smart-buttons"><button class="smart-btn" data-smart="tomorrow">Prepare Tomorrow</button><button class="smart-btn" data-smart="free">Use My Free Time</button><button class="smart-btn" data-smart="news">Summarize News</button><button class="smart-btn" data-smart="market">Explain Market</button></div></article>
+    </div>
+  </section>
+
+
+  <section class="route-page" id="settingsPage">
+    <div class="page-shell">
+      <div class="page-hero"><div><div class="card-kicker">Control center</div><h2>Settings</h2><p>Configure the information My Day uses. Changes are stored in this browser and immediately update the dashboard.</p></div><button class="btn primary" id="pageSaveSettings">Save all settings</button></div>
+      <div class="settings-grid">
+        <article class="settings-panel"><h3>Personal &amp; Daily Schedule</h3><div class="settings-form">
+          <div><label>Name</label><input id="pageName" /></div><div><label>Travel buffer (minutes)</label><input id="pageBuffer" type="number" min="0" /></div>
+          <div><label>Day starts</label><input id="pageDayStart" type="time" /></div><div><label>Day ends</label><input id="pageDayEnd" type="time" /></div>
+          <div><label>Child 1</label><input id="pageChild1" /></div><div><label>Child 2</label><input id="pageChild2" /></div>
+          <div><label>Appearance</label><select id="pageTheme"><option value="system">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+          <div><label>Normal commute (minutes)</label><input id="pageCommute" type="number" min="0" /></div>
+        </div></article>
+        <article class="settings-panel"><h3>Locations &amp; Family</h3><div class="settings-form">
+          <div class="full"><label>Home location</label><input id="pageHome" placeholder="Home address or place name" /></div>
+          <div class="full"><label>Work location</label><input id="pageWork" placeholder="Work address or place name" /></div>
+          <div class="full"><label>Weather location</label><div style="display:flex;gap:8px"><input id="pageLocationLabel" readonly /><button class="btn" id="pageUseLocation" type="button">Use current location</button></div></div>
+          <div class="full"><label>Favorite sports teams</label><input id="pageSportsFavs" placeholder="Florida, FSU, Bucs, Rays, Magic" /></div>
+        </div></article>
+        <article class="settings-panel"><h3>School Bell Schedule</h3><div class="settings-form"><div class="full"><label>One block per line: START|END|NAME</label><textarea id="pageSchoolBlocks" placeholder="08:30|09:50|Block 1\n09:55|11:15|Block 2"></textarea></div></div></article>
+        <article class="settings-panel"><h3>Recurring Workout Plan</h3><div class="status-box">This schedule is built into My Day. A manually scheduled workout for a specific date overrides the recurring workout for that date.</div><table class="workout-table"><thead><tr><th>Day</th><th>Workout</th><th>Duration</th></tr></thead><tbody><tr><td>Monday</td><td>Upper Body Weights</td><td>60 min</td></tr><tr><td>Tuesday</td><td>Zone 2 Ride</td><td>60 min</td></tr><tr><td>Wednesday</td><td>Lower Body Weights</td><td>60 min</td></tr><tr><td>Thursday</td><td>Interval Ride</td><td>60 min</td></tr><tr><td>Friday</td><td>Upper Body Weights</td><td>60 min</td></tr><tr><td>Saturday</td><td>Long Bike Ride</td><td>60 min</td></tr><tr><td>Sunday</td><td>Rest</td><td>—</td></tr></tbody></table></article>
+        <article class="settings-panel wide"><h3>Backup &amp; Restore</h3><div class="data-tools"><button class="btn" id="exportData">Export My Day backup</button><button class="btn" id="importDataBtn">Restore from backup</button><input id="importDataFile" type="file" accept="application/json,.json" hidden><button class="btn" id="printPage">Print / Save PDF</button><button class="btn" id="pageClearData" style="margin-left:auto">Reset all local data</button></div><p class="privacy-note">A backup is a JSON file containing the information you entered into My Day. Keep it somewhere private. Passwords and bank logins are never stored by this dashboard.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="route-page" id="financePage">
+    <div class="page-shell">
+      <div class="page-hero"><div><div class="card-kicker">Personal money</div><h2>Finance</h2><p>Your private financial snapshot and market watchlist. Personal values stay in this browser; market quotes are fetched from public market-data endpoints when available.</p></div><button class="btn" id="financeRefreshBtn">Refresh markets</button></div>
+      <div class="finance-page-grid">
+        <article class="card"><div class="card-head"><div><div class="card-kicker">Private snapshot</div><h3 class="card-title">My Money</h3></div></div><div id="financePageCard"></div><div class="privacy-note">Optional values only. Do not enter account numbers, passwords, PINs, or banking credentials.</div></article>
+        <div style="display:grid;gap:18px">
+          <article class="card"><div class="card-head"><div><div class="card-kicker">Markets · Yahoo Finance</div><h3 class="card-title">Market Watch</h3></div><a class="link-btn" href="https://finance.yahoo.com/markets/" target="_blank" rel="noopener">Full market</a></div><div class="market-status"><span id="financeMarketStatus">Loading market quotes…</span><span id="financeMarketStamp"></span></div><div id="financeMarketWidget"><div class="empty">Loading market data…</div></div></article>
+          <article class="card"><div class="card-head"><div><div class="card-kicker">Long-term process</div><h3 class="card-title">Money Moves</h3></div></div><div class="money-list"><div class="money-tip"><div class="money-num">1</div><div><b>Build the core before picking winners.</b><p>Favor broad diversification for the majority of long-term investing.</p></div></div><div class="money-tip"><div class="money-num">2</div><div><b>Automate contributions.</b><p>Use consistent contributions instead of trying to time every entry.</p></div></div><div class="money-tip"><div class="money-num">3</div><div><b>Keep fees and taxes in view.</b><p>Small recurring costs compound over long periods.</p></div></div><div class="money-tip"><div class="money-num">4</div><div><b>Separate a watchlist from a buy decision.</b><p>Price movement alone is not an investment thesis.</p></div></div></div><div class="data-note">Educational information, not individualized financial advice.</div></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="info-hub" id="newsMarketsSports">
+    <div class="hub-head">
+      <div><div class="card-kicker">What changed outside your calendar</div><h2>News, Markets & Sports</h2><div class="hub-sub">Top headlines, Florida and Marion County updates, market context, and live scores. Headlines refresh every 15 minutes; sports refresh every minute; markets refresh every 5 minutes.</div></div>
+      <div class="hub-actions"><span class="refresh-stamp" id="hubRefreshStamp">Not refreshed yet</span><button class="btn subtle" id="refreshHub">Refresh all</button></div>
+    </div>
+    <div class="hub-grid">
+      <article class="hub-card"><div class="card-head"><div><div class="card-kicker">Global</div><h3 class="card-title">Top World News</h3></div><a class="link-btn" href="https://news.google.com/topics/CAAqJggKIiBDQkFTRWdvSkwyMHZNRGx1YlY4U0FtVnVLQUFQAQ" target="_blank" rel="noopener">More</a></div><div class="news-list" id="worldNews"><div class="empty">Loading world headlines…</div></div></article>
+      <article class="hub-card"><div class="card-head"><div><div class="card-kicker">United States</div><h3 class="card-title">USA News</h3></div><a class="link-btn" href="https://news.google.com/home?hl=en-US&gl=US&ceid=US:en" target="_blank" rel="noopener">More</a></div><div class="news-list" id="usaNews"><div class="empty">Loading U.S. headlines…</div></div></article>
+      <article class="hub-card"><div class="card-head"><div><div class="card-kicker">Government</div><h3 class="card-title">USA Politics</h3></div><a class="link-btn" href="https://news.google.com/search?q=US%20politics&hl=en-US&gl=US&ceid=US:en" target="_blank" rel="noopener">More</a></div><div class="news-list" id="politicsNews"><div class="empty">Loading political headlines…</div></div></article>
+      <article class="hub-card"><div class="card-head"><div><div class="card-kicker">Statewide</div><h3 class="card-title">Florida Top News</h3></div><a class="link-btn" href="https://news.google.com/search?q=Florida&hl=en-US&gl=US&ceid=US:en" target="_blank" rel="noopener">More</a></div><div class="news-list" id="floridaNews"><div class="empty">Loading Florida headlines…</div></div></article>
+      <article class="hub-card"><div class="card-head"><div><div class="card-kicker">Local</div><h3 class="card-title">Marion County / Ocala</h3></div><a class="link-btn" href="https://news.google.com/search?q=Ocala%20OR%20%22Marion%20County%20Florida%22&hl=en-US&gl=US&ceid=US:en" target="_blank" rel="noopener">More</a></div><div class="news-list" id="marionNews"><div class="empty">Loading local headlines…</div></div></article>
+      <article class="hub-card"><div class="card-head"><div><div class="card-kicker">Scores</div><h3 class="card-title">Top Sports Scores</h3></div><div style="display:flex;gap:8px"><button class="link-btn" id="editSportsFavs">Favorites</button><a class="link-btn" href="https://www.espn.com/" target="_blank" rel="noopener">ESPN</a></div></div><div class="favorite-note" id="sportsFavoriteNote"></div><div class="league-filters" id="leagueFilters"></div><div class="score-grid" id="sportsScores"><div class="empty">Loading scores…</div></div><div class="data-note">Live scoreboard data uses ESPN's public-facing site data endpoints; availability can change because ESPN does not publish these as a supported developer API.</div></article>
+      <article class="hub-card wide market-card"><div class="card-head"><div><div class="card-kicker">Markets · Yahoo Finance</div><h3 class="card-title">Stock Market Overview</h3></div><div style="display:flex;gap:8px;align-items:center"><button class="link-btn" id="refreshMarkets">Refresh stocks</button><a class="link-btn" href="https://finance.yahoo.com/markets/" target="_blank" rel="noopener">Full market</a></div></div><div class="market-status"><span id="marketDataStatus">Loading live market quotes…</span><span id="marketRefreshStamp"></span></div><div class="market-shell" id="marketWidget"><div class="empty">Loading market data…</div></div><div class="market-links"><a class="market-link" href="https://finance.yahoo.com/quote/SPY/" target="_blank" rel="noopener">S&amp;P 500 / SPY</a><a class="market-link" href="https://finance.yahoo.com/quote/QQQ/" target="_blank" rel="noopener">Nasdaq 100 / QQQ</a><a class="market-link" href="https://finance.yahoo.com/quote/DIA/" target="_blank" rel="noopener">Dow 30 / DIA</a><a class="market-link" href="https://finance.yahoo.com/quote/IWM/" target="_blank" rel="noopener">Russell 2000 / IWM</a><a class="market-link" href="https://finance.yahoo.com/quote/VTI/" target="_blank" rel="noopener">Total U.S. / VTI</a><a class="market-link" href="https://finance.yahoo.com/quote/AAPL/" target="_blank" rel="noopener">AAPL</a><a class="market-link" href="https://finance.yahoo.com/quote/MSFT/" target="_blank" rel="noopener">MSFT</a><a class="market-link" href="https://finance.yahoo.com/quote/NVDA/" target="_blank" rel="noopener">NVDA</a><a class="market-link" href="https://finance.yahoo.com/quote/AMZN/" target="_blank" rel="noopener">AMZN</a></div><div class="data-note">The dashboard now builds its own quote cards and sparklines instead of embedding a third-party widget. It tries Yahoo Finance directly, then a browser-safe relay if the local file is blocked by CORS. Quotes may be delayed.</div></article>
+      <article class="hub-card money-card"><div class="card-head"><div><div class="card-kicker">Investing discipline</div><h3 class="card-title">Money Moves</h3></div></div><div class="money-list"><div class="money-tip"><div class="money-num">1</div><div><b>Build the core before picking winners.</b><p>Use broad diversification for the majority of long-term investing rather than depending on a handful of individual stocks.</p></div></div><div class="money-tip"><div class="money-num">2</div><div><b>Automate contributions.</b><p>Consistent dollar-cost averaging reduces the temptation to guess the perfect entry point.</p></div></div><div class="money-tip"><div class="money-num">3</div><div><b>Keep fees low.</b><p>Expense ratios and recurring investment fees compound against you over long periods.</p></div></div><div class="money-tip"><div class="money-num">4</div><div><b>Do not chase today's winner.</b><p>A sharp one-day move is information, not a reason by itself to buy. Review valuation, earnings, balance sheet and your time horizon.</p></div></div><div class="money-tip"><div class="money-num">5</div><div><b>Use individual stocks as a controlled sleeve.</b><p>If you want stock picks, cap the amount you are willing to have underperform a diversified benchmark and keep a written thesis.</p></div></div></div><div class="data-note">Educational information, not individualized financial advice. The dashboard intentionally avoids guaranteed-return or "buy now" calls.</div></article>
+    </div>
+  </section>
+
+  <div class="footer-note">My Day stores manual entries and preferences in this browser. Live weather uses your browser location when permitted.</div>
+</div>
+
+<!-- Event modal -->
+<div class="modal-wrap" id="eventModal"><div class="modal">
+  <div class="card-head"><h3>Add calendar event</h3><button class="btn icon modalClose">×</button></div>
+  <div class="form-grid">
+    <div class="field span2"><label>Event name</label><input id="evName" placeholder="Department meeting" /></div>
+    <div class="field"><label>Date</label><input id="evDate" type="date" /></div>
+    <div class="field"><label>Category</label><select id="evCategory"><option>Work</option><option>Personal</option><option>Family</option><option>School</option><option>Fitness</option><option>Appointment</option></select></div>
+    <div class="field"><label>Start</label><input id="evStart" type="time" /></div><div class="field"><label>End</label><input id="evEnd" type="time" /></div>
+    <div class="field span2"><label>Location</label><input id="evLocation" placeholder="Optional" /></div>
+    <div class="field"><label>Drive time (minutes)</label><input id="evDrive" type="number" min="0" placeholder="0" /></div>
+    <div class="field"><label>Who</label><select id="evWho"><option>Me</option><option>Emma</option><option>Oliver</option><option>Family</option></select></div>
+    <div class="field span2"><label>Notes / things to bring</label><textarea id="evNotes" placeholder="Laptop, notes, cheer bag…"></textarea></div>
+  </div>
+  <div class="modal-actions"><button class="btn modalClose">Cancel</button><button class="btn primary" id="saveEvent">Save event</button></div>
+</div></div>
+
+<!-- Workout modal -->
+<div class="modal-wrap" id="workoutModal"><div class="modal">
+  <div class="card-head"><h3>Schedule workout</h3><button class="btn icon modalClose">×</button></div>
+  <div class="form-grid">
+    <div class="field"><label>Date</label><input id="woDate" type="date" /></div><div class="field"><label>Type</label><select id="woType"><option>Cycling</option><option>Long Ride</option><option>Intervals</option><option>Strength</option><option>Rucking</option><option>Walking</option><option>Recovery Ride</option><option>Rest</option></select></div>
+    <div class="field span2"><label>Workout</label><input id="woName" placeholder="60-Minute Endurance Ride" /></div>
+    <div class="field"><label>Duration (minutes)</label><input id="woDuration" type="number" min="0" value="60" /></div><div class="field"><label>Preferred start</label><input id="woStart" type="time" /></div>
+    <div class="field span2"><label>Target / notes</label><input id="woTarget" placeholder="Easy aerobic effort" /></div>
+  </div>
+  <div class="modal-actions"><button class="btn modalClose">Cancel</button><button class="btn primary" id="saveWorkout">Save workout</button></div>
+</div></div>
+
+<!-- Task modal -->
+<div class="modal-wrap" id="taskModal"><div class="modal">
+  <div class="card-head"><h3>Add task</h3><button class="btn icon modalClose">×</button></div>
+  <div class="form-grid">
+    <div class="field span2"><label>Task</label><input id="taskName" placeholder="Finish lesson materials" /></div>
+    <div class="field"><label>Bucket</label><select id="taskBucket"><option>Today</option><option>This Week</option><option>Later</option></select></div>
+    <div class="field"><label>Priority</label><select id="taskPriority"><option>Normal</option><option>High</option><option>Low</option></select></div>
+    <div class="field"><label>Due date</label><input id="taskDue" type="date" /></div><div class="field"><label>Category</label><select id="taskCategory"><option>Work</option><option>Family</option><option>Fitness</option><option>Personal</option><option>School</option><option>Errands</option></select></div>
+    <div class="field span2"><label>Notes</label><textarea id="taskNotes"></textarea></div>
+  </div>
+  <div class="modal-actions"><button class="btn modalClose">Cancel</button><button class="btn primary" id="saveTask">Save task</button></div>
+</div></div>
+
+<!-- Packing modal -->
+<div class="modal-wrap" id="packModal"><div class="modal">
+  <div class="card-head"><h3>Add don't-forget item</h3><button class="btn icon modalClose">×</button></div>
+  <div class="form-grid"><div class="field span2"><label>Item</label><input id="packItem" placeholder="Cheer bag" /></div><div class="field span2"><label>For</label><input id="packFor" placeholder="Emma — Cheer Practice" /></div></div>
+  <div class="modal-actions"><button class="btn modalClose">Cancel</button><button class="btn primary" id="savePack">Save item</button></div>
+</div></div>
+
+<!-- Settings modal -->
+<div class="modal-wrap" id="settingsModal"><div class="modal">
+  <div class="card-head"><div><div class="card-kicker">Personalize</div><h3>My Day Settings</h3></div><button class="btn icon modalClose">×</button></div>
+  <div class="form-grid">
+    <div class="field"><label>Your name</label><input id="setName" value="Billy" /></div><div class="field"><label>Default travel buffer (min)</label><input id="setBuffer" type="number" min="0" value="5" /></div>
+    <div class="field"><label>Day starts</label><input id="setDayStart" type="time" value="06:00" /></div><div class="field"><label>Day ends</label><input id="setDayEnd" type="time" value="21:00" /></div>
+    <div class="field span2"><label>Weather location</label><div style="display:flex;gap:8px"><input id="setLocationLabel" placeholder="Current location" readonly /><button class="btn" id="useLocationBtn" type="button">Use my location</button></div></div>
+    <div class="field"><label>Emma label</label><input id="setChild1" value="Emma" /></div><div class="field"><label>Oliver label</label><input id="setChild2" value="Oliver" /></div>
+    <div class="field span2"><label>News & market data</label><div class="empty" style="text-align:left">Headlines use Google News RSS through a public RSS-to-JSON relay so the standalone file can work without an account. The stock-market panel builds its own quote cards using Yahoo Finance market data with a relay fallback, plus direct Yahoo Finance quote links. Live sports uses ESPN site scoreboard data. These public services can change or rate-limit access.</div></div>
+    <div class="field span2"><label>Google Calendar / Gmail</label><div class="empty" style="text-align:left">OAuth requires a Google Cloud client ID and an authorized redirect URL. The dashboard works without it using manual events and .ics imports. This is the intended connection point for a hosted version.</div></div>
+    <div class="field span2"><label>Garmin / Strava</label><div class="empty" style="text-align:left">Direct account sync requires provider authorization. Until then, schedule workouts here and the rest of the dashboard will treat them as first-class events.</div></div>
+  </div>
+  <div class="modal-actions"><button class="btn" id="clearData">Clear local data</button><button class="btn primary" id="saveSettings">Save settings</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<script>
+const $ = (s,root=document)=>root.querySelector(s); const $$=(s,root=document)=>[...root.querySelectorAll(s)];
+const STORE='myDayCommandCenter.v1';
+const isoDate=(d=new Date())=>{const x=new Date(d); x.setMinutes(x.getMinutes()-x.getTimezoneOffset()); return x.toISOString().slice(0,10)};
+const today=()=>isoDate(new Date());
+const tomorrowDate=()=>{let d=new Date(); d.setDate(d.getDate()+1); return isoDate(d)};
+const fmtTime=t=>{if(!t)return''; const [h,m]=t.split(':').map(Number); return new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(new Date(2000,0,1,h,m))};
+const mins=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m};
+const timeFromMins=n=>{n=(n+1440)%1440;return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`};
+const esc=s=>(s??'').toString().replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+const id=()=>Math.random().toString(36).slice(2,9);
+const initial={settings:{name:'Billy',buffer:5,dayStart:'06:00',dayEnd:'21:00',child1:'Emma',child2:'Oliver',theme:'system',lat:null,lon:null,locationLabel:'Current location'},events:[],workouts:[],tasks:[],packing:[],big3:['','',''],checklist:[
+  {id:id(),name:'Check calendar',done:false},{id:id(),name:'Check weather',done:false},{id:id(),name:'Pack lunch',done:false},{id:id(),name:'Fill water bottle',done:false},{id:id(),name:'Workout gear',done:false},{id:id(),name:"Children's school items",done:false},{id:id(),name:"Children's activity / practice equipment",done:false},{id:id(),name:"Review today's meetings",done:false},{id:id(),name:"Review top priorities",done:false}
+],checklistDate:today(),quickLinks:[['Gmail','https://mail.google.com'],['Calendar','https://calendar.google.com'],['Drive','https://drive.google.com'],['Canvas','https://canvas.instructure.com'],['Garmin','https://connect.garmin.com'],['Strava','https://www.strava.com'],['Maps','https://maps.google.com'],['ChatGPT','https://chatgpt.com']]};
+let state=load(); let weather=null;
+function load(){try{const s=JSON.parse(localStorage.getItem(STORE)); return s?{...structuredClone(initial),...s,settings:{...initial.settings,...s.settings}}:structuredClone(initial)}catch{return structuredClone(initial)}}
+function save(){localStorage.setItem(STORE,JSON.stringify(state))}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700)}
+function currentTheme(){if(state.settings.theme==='dark'||state.settings.theme==='light')return state.settings.theme;return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+function applyTheme(){document.documentElement.dataset.theme=currentTheme()}
+function openModal(sel){$(sel).classList.add('open')} function closeModals(){$$('.modal-wrap').forEach(m=>m.classList.remove('open'))}
+function nameGreeting(){const hr=new Date().getHours();return hr<12?'Good Morning':hr<17?'Good Afternoon':'Good Evening'}
+function updateHeader(){const d=new Date();$('h1').textContent=`${nameGreeting()}, ${state.settings.name}`;$('#fullDate').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(d);$('#clock').textContent=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(d)}
+function todaysEvents(){return state.events.filter(e=>e.date===today()).sort((a,b)=>mins(a.start)-mins(b.start))}
+function futureEvents(){const now=new Date();return state.events.filter(e=>new Date(`${e.date}T${e.start||'23:59'}`)>=now).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))}
+const recurringWorkoutPlan={
+  1:{type:'Strength',name:'Upper Body Weights',duration:60,start:'',target:'Upper body strength'},
+  2:{type:'Cycling',name:'Zone 2 Ride',duration:60,start:'',target:'Zone 2 aerobic ride'},
+  3:{type:'Strength',name:'Lower Body Weights',duration:60,start:'',target:'Lower body strength'},
+  4:{type:'Intervals',name:'Interval Ride',duration:60,start:'',target:'Cycling intervals'},
+  5:{type:'Strength',name:'Upper Body Weights',duration:60,start:'',target:'Upper body strength'},
+  6:{type:'Cycling',name:'Long Bike Ride',duration:60,start:'',target:'Long endurance ride'}
+};
+function recurringWorkout(dateStr){const d=new Date(dateStr+'T12:00:00');const plan=recurringWorkoutPlan[d.getDay()];return plan?{id:'recurring-'+dateStr,date:dateStr,...plan,recurring:true}:null}
+function getWorkout(dateStr){return state.workouts.find(w=>w.date===dateStr)||recurringWorkout(dateStr)}
+function todayWorkout(){return getWorkout(today())}
+function eventLeaveTime(e){if(!e.start)return null;return timeFromMins(mins(e.start)-(Number(e.drive)||0)-(Number(state.settings.buffer)||0))}
+function nextEventObj(){const now=new Date();const currentM=now.getHours()*60+now.getMinutes();return todaysEvents().find(e=>mins(e.start)>=currentM)}
+function weatherCode(code){const map={0:['Clear','☀️'],1:['Mainly clear','🌤️'],2:['Partly cloudy','⛅'],3:['Overcast','☁️'],45:['Fog','🌫️'],48:['Fog','🌫️'],51:['Drizzle','🌦️'],53:['Drizzle','🌦️'],55:['Drizzle','🌧️'],61:['Rain','🌧️'],63:['Rain','🌧️'],65:['Heavy rain','🌧️'],71:['Snow','🌨️'],73:['Snow','🌨️'],75:['Heavy snow','🌨️'],80:['Showers','🌦️'],81:['Showers','🌧️'],82:['Heavy showers','⛈️'],95:['Thunderstorm','⛈️'],96:['Thunderstorm','⛈️'],99:['Severe thunderstorm','⛈️']};return map[code]||['Conditions','🌤️']}
+async function fetchWeather(forceGeo=false){
+  const have=state.settings.lat!=null&&state.settings.lon!=null;
+  if(forceGeo||!have){
+    if(!navigator.geolocation){renderWeatherError('Geolocation is not supported by this browser.');return}
+    try{const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:false,timeout:8000,maximumAge:900000}));state.settings.lat=pos.coords.latitude;state.settings.lon=pos.coords.longitude;state.settings.locationLabel='Current location';save()}catch{renderWeatherError('Location access is off. Use Settings → Use my location to try again.');return}
+  }
+  try{
+    const {lat,lon}=state.settings;
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,apparent_temperature,precipitation_probability,relative_humidity_2m,weather_code,wind_speed_10m,uv_index&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&forecast_days=2`;
+    const r=await fetch(url);if(!r.ok)throw new Error('Weather service error');weather=await r.json();renderAll();
+  }catch(e){renderWeatherError('Weather could not be loaded. Your schedule still works offline.')}
+}
+function renderWeatherError(msg){$('#weatherContent').innerHTML=`<div class="empty">${esc(msg)}</div>`}
+function getTodayHourly(){if(!weather?.hourly)return[];const d=today();return weather.hourly.time.map((t,i)=>({time:t,temp:weather.hourly.temperature_2m[i],feel:weather.hourly.apparent_temperature[i],rain:weather.hourly.precipitation_probability[i],hum:weather.hourly.relative_humidity_2m[i],code:weather.hourly.weather_code[i],wind:weather.hourly.wind_speed_10m[i],uv:weather.hourly.uv_index[i]})).filter(x=>x.time.startsWith(d))}
+function bestWorkoutWindow(duration=60){const hours=getTodayHourly();if(!hours.length)return null;const nowH=new Date().getHours();const viable=hours.filter(h=>Number(h.time.slice(11,13))>=Math.max(nowH,6)&&Number(h.time.slice(11,13))<=19);if(!viable.length)return null;const score=h=>Math.max(0,100-(h.rain||0)*.75-Math.max(0,h.feel-88)*3-Math.max(0,(h.uv||0)-7)*3);return viable.sort((a,b)=>score(b)-score(a))[0]}
+function renderWeather(){if(!weather?.current)return;const c=weather.current,[cond,icon]=weatherCode(c.weather_code);const daily=weather.daily;const hours=getTodayHourly();const nowHour=new Date().getHours();const slice=hours.filter(h=>Number(h.time.slice(11,13))>=nowHour).slice(0,7);const best=bestWorkoutWindow(todayWorkout()?.duration||60);const afternoonStorm=hours.find(h=>Number(h.time.slice(11,13))>=12&&(h.rain||0)>=55);const heat=hours.reduce((m,h)=>Math.max(m,h.feel||0),0);let impact='Conditions look manageable for outdoor plans.';let impactClass='';if(afternoonStorm){impact=`Rain/storm risk rises around ${fmtTime(afternoonStorm.time.slice(11,16))}.`;impactClass='warn'}else if(heat>=100){impact=`Heat index may reach about ${Math.round(heat)}°F. Earlier outdoor activity is favored.`;impactClass='warn'}else if(best){impact=`Best outdoor workout window: around ${fmtTime(best.time.slice(11,16))}.`}
+  $('#weatherContent').innerHTML=`<div class="weather-main"><div><div class="temp">${Math.round(c.temperature_2m)}°</div><div class="weather-cond">${cond}</div><div class="weather-meta">Feels ${Math.round(c.apparent_temperature)}° · H ${Math.round(daily.temperature_2m_max[0])}° / L ${Math.round(daily.temperature_2m_min[0])}°</div></div><div class="weather-icon">${icon}</div></div>
+  <div class="weather-grid"><div class="weather-stat"><span>Humidity</span><b>${Math.round(c.relative_humidity_2m)}%</b></div><div class="weather-stat"><span>Wind</span><b>${Math.round(c.wind_speed_10m)} mph</b></div><div class="weather-stat"><span>UV max</span><b>${Math.round(daily.uv_index_max[0]||0)}</b></div><div class="weather-stat"><span>Sun</span><b>${new Date(daily.sunrise[0]).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}–${new Date(daily.sunset[0]).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</b></div></div>
+  <div class="impact ${impactClass}"><b>Weather impact</b><br>${impact}</div><div class="hourly">${slice.map(h=>{const [,ic]=weatherCode(h.code);return `<div class="hour"><div>${fmtTime(h.time.slice(11,16))}</div><div style="font-size:1.15rem;margin-top:4px">${ic}</div><div class="h-temp">${Math.round(h.temp)}°</div><div class="rain">${Math.round(h.rain||0)}%</div></div>`}).join('')}</div>`;
+}
+function renderBriefing(){const ev=todaysEvents(), next=nextEventObj(), wo=todayWorkout();const fam=ev.filter(e=>['Emma','Oliver','Family'].includes(e.who));const high=state.tasks.filter(t=>!t.done&&t.priority==='High'&&(t.bucket==='Today'||t.due===today()));let parts=[];parts.push(`You have ${ev.length} scheduled ${ev.length===1?'event':'events'} today.`);if(next)parts.push(`Next is ${next.name} at ${fmtTime(next.start)}${next.drive?`; leave by ${fmtTime(eventLeaveTime(next))}`:''}.`);if(wo){const best=bestWorkoutWindow(wo.duration);parts.push(`Your workout is ${wo.name||wo.type}${best?`, with the best weather window around ${fmtTime(best.time.slice(11,16))}`:''}.`)}if(fam.length){parts.push(`${fam[0].who} has ${fam[0].name} at ${fmtTime(fam[0].start)}.`)}if(high.length)parts.push(`${high.length} high-priority ${high.length===1?'task is':'tasks are'} open.`);if(!ev.length&&!wo&&!high.length)parts=['Your dashboard is clear. Add calendar events, a workout, or tasks to build today’s briefing.'];$('#briefingText').textContent=parts.join(' ')}
+function renderAlerts(){const out=[];const next=nextEventObj();if(next){const now=new Date(), nowM=now.getHours()*60+now.getMinutes();const leave=mins(eventLeaveTime(next));if(next.drive&&leave-nowM<=20&&leave-nowM>=0)out.push(['danger','LEAVE SOON',`Leave in ${leave-nowM} min for ${next.name}.`]);}
+ const ev=todaysEvents();for(let i=0;i<ev.length-1;i++){if(mins(ev[i].end)>mins(ev[i+1].start))out.push(['danger','SCHEDULE CONFLICT',`${ev[i].name} overlaps ${ev[i+1].name}.`])}
+ const hours=getTodayHourly();const storm=hours.find(h=>(h.rain||0)>=65);if(storm)out.push(['warn','WEATHER ALERT',`High rain risk around ${fmtTime(storm.time.slice(11,16))}.`]);
+ const el=$('#alerts');el.innerHTML=out.slice(0,4).map(a=>`<div class="alert ${a[0]}"><strong>${a[1]}</strong><p>${a[2]}</p></div>`).join('');el.style.display=out.length?'flex':'none'}
+function renderGlance(){const ev=todaysEvents(),next=nextEventObj(),wo=todayWorkout(),fam=ev.find(e=>['Emma','Oliver','Family'].includes(e.who));const rain=weather?Math.max(...getTodayHourly().map(h=>h.rain||0)):null;const arr=[
+ ['Next up',next?`${fmtTime(next.start)} — ${next.name}`:'Nothing scheduled',next?.location||'','accent'],
+ ['Leave by',next?.drive?fmtTime(eventLeaveTime(next)):'No trip pending',next?.drive?`${next.drive} min drive + ${state.settings.buffer} min buffer`:'',''],
+ ['Workout',wo?wo.name||wo.type:'Not scheduled',wo?`${wo.duration||0} min · ${wo.target||'Training plan'}`:'',''],
+ ['Family',fam?`${fmtTime(fam.start)} — ${fam.who}`:'No family activity',fam?.name||'',''],
+ ['Weather',weather?`${Math.round(weather.current.temperature_2m)}°F now`:'Location needed',rain!=null?`Peak rain chance ${Math.round(rain)}%`:'','']];
+ $('#glance').innerHTML=arr.map(x=>`<div class="metric ${x[3]}"><div class="label">${x[0]}</div><div class="value">${esc(x[1])}</div><div class="sub">${esc(x[2])}</div></div>`).join('')}
+function eventCategoryClass(e){if(['Emma','Oliver','Family'].includes(e.who)||e.category==='Family')return'family';if(e.category==='Fitness')return'fitness';return''}
+function renderTimeline(){const ev=todaysEvents();const wo=todayWorkout();let items=ev.map(e=>({time:e.start,name:e.name,detail:[e.who!=='Me'?e.who:'',e.location].filter(Boolean).join(' · '),cls:eventCategoryClass(e)}));if(wo&&wo.start)items.push({time:wo.start,name:wo.name||wo.type,detail:`${wo.duration||0} min · ${wo.target||''}`,cls:'fitness'});items.sort((a,b)=>mins(a.time)-mins(b.time));$('#timeline').innerHTML=items.length?items.map(x=>`<div class="tl-item ${x.cls}"><div class="tl-time">${fmtTime(x.time)}</div><div class="tl-rail"><span class="dot"></span></div><div class="tl-content"><b>${esc(x.name)}</b>${x.detail?`<p>${esc(x.detail)}</p>`:''}</div></div>`).join(''):'<div class="empty">No timed events yet. Add an event or import an .ics calendar file.</div>'}
+function renderCalendar(){const ev=todaysEvents();$('#calendarList').innerHTML=ev.length?ev.map(e=>`<div class="event"><div class="event-time">${fmtTime(e.start)}<br>${fmtTime(e.end)}</div><div><div class="event-name">${esc(e.name)}</div><div class="event-detail">${esc([e.location,e.notes].filter(Boolean).join(' · '))}${e.drive?` · Leave by ${fmtTime(eventLeaveTime(e))}`:''}</div></div><div class="tag ${eventCategoryClass(e)}">${esc(e.who!=='Me'?e.who:e.category)}</div></div>`).join(''):'<div class="empty">Your day is open. Add an event to start building the timeline.</div>'}
+function renderNext(){const e=nextEventObj();const el=$('#nextEvent');if(!e){el.innerHTML='<div class="empty">No more scheduled events today.</div>';return}const now=new Date();const diff=Math.max(0,Math.round((new Date(`${e.date}T${e.start}`)-now)/60000));const human=diff>=60?`${Math.floor(diff/60)} HR ${diff%60} MIN`:`${diff} MIN`;el.innerHTML=`<div class="next-event"><div class="name">${esc(e.name)}</div><div class="count">${human}</div><div class="when">${fmtTime(e.start)}${e.location?` · ${esc(e.location)}`:''}</div>${e.drive?`<div class="leave-pill">Leave by ${fmtTime(eventLeaveTime(e))}</div>`:''}</div>`}
+function renderWorkout(){const w=todayWorkout(),el=$('#workoutToday');if(!w){el.innerHTML='<div class="empty">No workout scheduled today.</div>'}else{const best=bestWorkoutWindow(w.duration);const cond=best?`${Math.round(best.temp)}°F · ${Math.round(best.rain||0)}% rain`:'Weather unavailable';el.innerHTML=`<div class="workout-feature"><div class="card-kicker">Today's training</div><div class="wo-name">${esc(w.name||w.type)}</div><div class="wo-meta">${w.duration?`${w.duration} min · `:''}${esc(w.target||'No target entered')}</div><div class="recommend">${best?`Recommended start: ${fmtTime(best.time.slice(11,16))} · ${cond}`:(w.start?`Planned start: ${fmtTime(w.start)}`:'Add weather or a start time for a recommendation.')}</div></div>`}
+ const dates=[...Array(7)].map((_,i)=>{const d=new Date();const day=d.getDay();const mondayOffset=(day+6)%7;d.setDate(d.getDate()-mondayOffset+i);return d});$('#weekStrip').innerHTML=dates.map(d=>{const ds=isoDate(d),x=getWorkout(ds);return `<div class="daybox ${ds===today()?'today':''}"><div class="d">${d.toLocaleDateString([], {weekday:'short'}).toUpperCase()}</div><div class="w">${esc(x?.type||'—')}</div></div>`}).join('')}
+function renderFamily(){const kids=[state.settings.child1,state.settings.child2];const ev=todaysEvents();$('#familyToday').innerHTML=kids.map(k=>{const x=ev.find(e=>e.who===k);return `<div class="person"><div class="person-head"><b>${esc(k)}</b><span class="tag family">${x?fmtTime(x.start):'Clear'}</span></div><div class="detail">${x?`${esc(x.name)}${x.drive?` · Leave ${fmtTime(eventLeaveTime(x))}`:''}`:'No scheduled activities today.'}</div></div>`}).join('')}
+function packingFromEvents(){const auto=[];todaysEvents().forEach(e=>{if(!e.notes)return;e.notes.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean).slice(0,5).forEach(x=>auto.push({item:x,for:e.name,auto:true}))});return [...auto,...state.packing]}
+function renderPacking(){const arr=packingFromEvents();$('#packingList').innerHTML=arr.length?arr.map(p=>`<div class="pack-row"><span>•</span><div><b style="font-size:.86rem">${esc(p.item)}</b><div class="task-meta">For ${esc(p.for||'today')}</div></div></div>`).join(''):'<div class="empty">Add things to bring in event notes, separated by commas, and they will appear here automatically.</div>'}
+function renderBig3(){const el=$('#big3');el.innerHTML=state.big3.map((v,i)=>`<div class="priority-row"><input class="editable bigInput" data-i="${i}" value="${esc(v)}" placeholder="Priority ${i+1}" /></div>`).join('');$$('.bigInput').forEach(x=>x.addEventListener('input',e=>{state.big3[Number(e.target.dataset.i)]=e.target.value;save()}))}
+function resetChecklistIfNeeded(){if(state.checklistDate!==today()){state.checklist.forEach(x=>x.done=false);state.checklistDate=today();save()}}
+function renderChecklist(){resetChecklistIfNeeded();$('#checklist').innerHTML=state.checklist.map(x=>`<label class="check-row ${x.done?'done':''}"><input type="checkbox" data-id="${x.id}" ${x.done?'checked':''}/><span>${esc(x.name)}</span></label>`).join('');$$('#checklist input').forEach(cb=>cb.onchange=e=>{const x=state.checklist.find(i=>i.id===e.target.dataset.id);x.done=e.target.checked;save();renderChecklist()})}
+function renderTasks(){const order=['Today','This Week','Later'];const now=today();let html='';order.forEach(bucket=>{const arr=state.tasks.filter(t=>t.bucket===bucket).sort((a,b)=>(a.done-b.done)||((b.priority==='High')-(a.priority==='High')));if(!arr.length)return;html+=`<div class="section-label">${bucket}</div>`+arr.map(t=>`<label class="task-row ${t.done?'done':''}"><input type="checkbox" data-id="${t.id}" ${t.done?'checked':''}/><div class="task-main"><div class="task-name ${t.priority==='High'&&!t.done?'priority-high':''}">${esc(t.name)}</div><div class="task-meta">${esc(t.category)}${t.due?` · Due ${t.due}${t.due<now&&!t.done?' · OVERDUE':''}`:''}</div></div><button class="mini-btn deleteTask" data-id="${t.id}" type="button">×</button></label>`).join('')});$('#tasks').innerHTML=html||'<div class="empty">No open tasks yet.</div>';$$('#tasks input').forEach(cb=>cb.onchange=e=>{state.tasks.find(t=>t.id===e.target.dataset.id).done=e.target.checked;save();renderTasks();renderBriefing()});$$('.deleteTask').forEach(b=>b.onclick=e=>{state.tasks=state.tasks.filter(t=>t.id!==e.target.dataset.id);save();renderTasks();renderBriefing()})}
+function renderFreeTime(){let blocks=todaysEvents().map(e=>[mins(e.start)-((Number(e.drive)||0)+(Number(state.settings.buffer)||0)),mins(e.end)+((Number(e.drive)||0)?(Number(state.settings.buffer)||0):0)]);const w=todayWorkout();if(w?.start)blocks.push([mins(w.start),mins(w.start)+(Number(w.duration)||0)]);blocks.sort((a,b)=>a[0]-b[0]);const merged=[];blocks.forEach(b=>{if(!merged.length||b[0]>merged.at(-1)[1])merged.push(b);else merged.at(-1)[1]=Math.max(merged.at(-1)[1],b[1])});let cursor=mins(state.settings.dayStart),end=mins(state.settings.dayEnd),free=[];merged.forEach(b=>{if(b[0]>cursor+29)free.push([cursor,Math.min(b[0],end)]);cursor=Math.max(cursor,b[1])});if(cursor<end-29)free.push([cursor,end]);const nowM=new Date().getHours()*60+new Date().getMinutes();free=free.filter(f=>f[1]>nowM).map(f=>[Math.max(f[0],nowM),f[1]]).filter(f=>f[1]-f[0]>=30);$('#freeTime').innerHTML=free.length?free.slice(0,4).map(f=>`<div class="free-window"><div><b>${fmtTime(timeFromMins(f[0]))}–${fmtTime(timeFromMins(f[1]))}</b><br><span>${f[1]-f[0]} min free</span></div><span>${f[1]-f[0]>=60?'Good for workout / focused task':'Good for quick task'}</span></div>`).join(''):'<div class="empty">No 30+ minute open windows remain in your configured day.</div>'}
+function renderUpcoming(){const arr=futureEvents().filter(e=>e.date!==today()).slice(0,5);$('#upcoming').innerHTML=arr.length?arr.map(e=>`<div class="event"><div class="event-time">${new Date(e.date+'T12:00').toLocaleDateString([], {weekday:'short'})}<br>${fmtTime(e.start)}</div><div><div class="event-name">${esc(e.name)}</div><div class="event-detail">${esc([e.who!=='Me'?e.who:'',e.location].filter(Boolean).join(' · '))}</div></div><div class="tag ${eventCategoryClass(e)}">${esc(e.category)}</div></div>`).join(''):'<div class="empty">No upcoming events saved.</div>'}
+function renderTomorrow(){const ev=state.events.filter(e=>e.date===tomorrowDate()).sort((a,b)=>mins(a.start)-mins(b.start));const wo=getWorkout(tomorrowDate());const dw=weather?.daily;const lines=[];if(dw?.time?.[1])lines.push(['Weather',`${Math.round(dw.temperature_2m_max[1])}° / ${Math.round(dw.temperature_2m_min[1])}°`]);if(ev[0])lines.push(['First event',`${fmtTime(ev[0].start)} — ${ev[0].name}`]);if(wo)lines.push(['Workout',wo.name||wo.type]);const fam=ev.find(e=>['Emma','Oliver','Family'].includes(e.who));if(fam)lines.push(['Family',`${fmtTime(fam.start)} — ${fam.who}: ${fam.name}`]);const prep=ev.find(e=>e.notes);if(prep)lines.push(['Prepare tonight',prep.notes.split(/[,;\n]/)[0].trim()]);$('#tomorrow').innerHTML=lines.length?lines.map(l=>`<div class="tomorrow-line"><span>${esc(l[0])}</span><b>${esc(l[1])}</b></div>`).join(''):'<div class="empty">Nothing requiring preparation is saved for tomorrow.</div>'}
+function renderQuickLinks(){$('#quickLinks').innerHTML=state.quickLinks.map(l=>`<a class="quick-link" href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join('')}
+
+
+function ensureExtras(){
+  state.schoolBlocks ??=[];
+  state.nutrition ??={breakfast:'',lunch:'',dinner:'',calories:0,calorieGoal:0,protein:0,proteinGoal:0,water:0,waterGoal:0};
+  state.finance ??={checking:'',creditCard:'',monthlySpend:'',monthlyBudget:'',investments:'',retirement:'',nextBill:'',nextBillDate:''};
+  state.maintenance ??=[];
+  state.emailItems ??=[];
+  state.sportsFavorites ??=[];
+  state.settings.homeLocation ??='';state.settings.workLocation ??='';state.settings.normalCommute ??=0;
+  state.reviewSnapshot ??=null;
+}
+function attentionItems(){ensureExtras();const out=[];const next=nextEventObj();const nowM=new Date().getHours()*60+new Date().getMinutes();if(next){if(next.drive){const leave=mins(eventLeaveTime(next)),d=leave-nowM;out.push({kind:d<=20?'urgent':'warn',text:d>=0?`Leave in ${d} min for ${next.name}.`:`Leave time has passed for ${next.name}.`})}else out.push({kind:'good',text:`Next: ${next.name} at ${fmtTime(next.start)}.`})}const rain=weather?Math.max(...getTodayHourly().map(h=>h.rain||0)):0;if(rain>=55)out.push({kind:'warn',text:`Rain/storm risk reaches ${Math.round(rain)}% today.`});const fam=todaysEvents().filter(e=>['Emma','Oliver','Family'].includes(e.who));fam.slice(0,2).forEach(e=>out.push({kind:'warn',text:`${e.who}: ${e.name} at ${fmtTime(e.start)}.`}));const wo=todayWorkout();if(wo)out.push({kind:'good',text:`Workout: ${wo.name||wo.type} — ${wo.duration||60} min.`});state.tasks.filter(t=>!t.done&&(t.priority==='High'||(t.due&&t.due<=today()))).slice(0,2).forEach(t=>out.push({kind:t.due&&t.due<today()?'urgent':'warn',text:`Task: ${t.name}${t.due<today()?' is overdue':''}.`}));state.maintenance.filter(m=>!m.done&&m.due&&m.due<=today()).slice(0,1).forEach(m=>out.push({kind:m.due<today()?'urgent':'warn',text:`Maintenance: ${m.name}${m.due<today()?' is overdue':' is due today'}.`}));return out.slice(0,7)}
+function renderMasterAttention(){const arr=attentionItems();$('#attentionCount').textContent=`${arr.length} ${arr.length===1?'item':'items'}`;$('#masterAttention').innerHTML=arr.length?arr.map(x=>`<div class="attention-item ${x.kind}">${esc(x.text)}</div>`).join(''):'<div class="attention-item good">Nothing urgent is competing for your attention right now.</div>'}
+function currentSchoolStatus(){ensureExtras();const now=new Date(),m=now.getHours()*60+now.getMinutes(),blocks=[...state.schoolBlocks].sort((a,b)=>mins(a.start)-mins(b.start));let cur=null,next=null;for(const b of blocks){if(m>=mins(b.start)&&m<mins(b.end||b.start)+1)cur=b;else if(mins(b.start)>m&&!next)next=b}return{cur,next,blocks}}
+function renderSchool(){ensureExtras();const el=$('#schoolCommand');if(!el)return;if(!state.schoolBlocks.length){el.innerHTML='<div class="empty">No bell schedule saved. Click Configure and paste lines like <b>08:30|09:50|Block 1</b>.</div>';return}const {cur,next}=currentSchoolStatus();el.innerHTML=cur?`<div class="school-now"><div class="card-kicker">Now</div><b>${esc(cur.name)}</b><div class="school-next">${fmtTime(cur.start)}–${fmtTime(cur.end)}${next?` · Next: ${esc(next.name)} at ${fmtTime(next.start)}`:''}</div></div>`:next?`<div class="school-now"><div class="card-kicker">Next school block</div><b>${esc(next.name)}</b><div class="school-next">Starts ${fmtTime(next.start)}</div></div>`:'<div class="empty">School blocks are finished for today.</div>'}
+function configureSchool(){ensureExtras();const existing=state.schoolBlocks.map(b=>`${b.start}|${b.end}|${b.name}`).join('\n');const v=prompt('Enter one block per line as START|END|NAME\nExample: 08:30|09:50|Block 1',existing);if(v===null)return;state.schoolBlocks=v.split(/\n/).map(line=>{const [start,end,...name]=line.split('|').map(x=>x.trim());return start&&end&&name.length?{start,end,name:name.join(' | ')}:null}).filter(Boolean);save();renderSchool();toast('School schedule updated')}
+function mapsDirections(dest){const origin=state.settings.homeLocation?.trim();return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest||'')}${origin?`&origin=${encodeURIComponent(origin)}`:''}&travelmode=driving`}
+function renderCommute(){ensureExtras();const el=$('#commuteCard');if(!el)return;const next=todaysEvents().find(e=>e.location&&mins(e.start)>=new Date().getHours()*60+new Date().getMinutes());const dest=next?.location||state.settings.workLocation;const drive=Number(next?.drive||state.settings.normalCommute||0);if(!dest){el.innerHTML='<div class="empty">Set Home / Work locations or add a location to a calendar event.</div>';return}const leave=next?eventLeaveTime({...next,drive}):'';el.innerHTML=`<div class="commute-main"><div><div class="commute-label">${next?'Next destination':'Work destination'}</div><div class="commute-dest">${esc(dest)}</div>${leave?`<div class="commute-label">Leave by ${fmtTime(leave)} · ${drive||'?'} min estimate + ${state.settings.buffer} min buffer</div>`:`<div class="commute-label">Normal drive estimate: ${drive||'not set'} min</div>`}</div><div class="commute-time">${drive?`${drive}m`:'—'}</div></div><div class="action-links"><a class="action-link" href="${mapsDirections(dest)}" target="_blank" rel="noopener">Open live Google Maps traffic →</a></div><div class="privacy-note">The dashboard uses your saved drive estimate for leave-by math. Google Maps opens live routing; automatic traffic duration needs a Maps API key.</div>`}
+function configureCommute(){ensureExtras();const home=prompt('Home location (address or place name):',state.settings.homeLocation||'');if(home===null)return;const work=prompt('Work location (address or place name):',state.settings.workLocation||'');if(work===null)return;const minsV=prompt('Normal one-way commute in minutes:',state.settings.normalCommute||'');if(minsV===null)return;state.settings.homeLocation=home.trim();state.settings.workLocation=work.trim();state.settings.normalCommute=Number(minsV)||0;save();renderCommute();toast('Commute settings saved')}
+function renderEmailIntelligence(){ensureExtras();const el=$('#emailAttention');if(!el)return;const manual=state.emailItems.filter(x=>!x.done).slice(0,5);el.innerHTML=(manual.length?manual.map(x=>`<div class="change-item">${esc(x.text)}</div>`).join(''):'')+`<div class="action-links"><a class="action-link" href="https://mail.google.com/mail/u/0/#search/is%3Aunread+newer_than%3A2d" target="_blank" rel="noopener">Unread</a><a class="action-link" href="https://mail.google.com/mail/u/0/#search/is%3Aimportant" target="_blank" rel="noopener">Important</a></div><div class="privacy-note">Automatic “needs reply” detection requires Gmail OAuth. Until connected, this card stays privacy-safe and links directly to targeted Gmail searches.</div>`}
+function pct(v,g){v=Number(v)||0;g=Number(g)||0;return g?Math.max(0,Math.min(100,Math.round(v/g*100))):0}
+function renderNutrition(){ensureExtras();const n=state.nutrition,el=$('#nutritionCard');if(!el)return;el.innerHTML=`<div class="metric-editor"><div class="metric-input"><label>Calories</label><input data-nut="calories" type="number" value="${esc(n.calories)}"><div class="progress"><span style="width:${pct(n.calories,n.calorieGoal)}%"></span></div></div><div class="metric-input"><label>Calorie goal</label><input data-nut="calorieGoal" type="number" value="${esc(n.calorieGoal)}"></div><div class="metric-input"><label>Protein (g)</label><input data-nut="protein" type="number" value="${esc(n.protein)}"><div class="progress"><span style="width:${pct(n.protein,n.proteinGoal)}%"></span></div></div><div class="metric-input"><label>Protein goal</label><input data-nut="proteinGoal" type="number" value="${esc(n.proteinGoal)}"></div><div class="metric-input"><label>Water (oz)</label><input data-nut="water" type="number" value="${esc(n.water)}"><div class="progress"><span style="width:${pct(n.water,n.waterGoal)}%"></span></div></div><div class="metric-input"><label>Water goal</label><input data-nut="waterGoal" type="number" value="${esc(n.waterGoal)}"></div></div><div class="divider"></div><div class="metric-editor"><div class="metric-input"><label>Breakfast</label><input data-nut="breakfast" value="${esc(n.breakfast)}" placeholder="What's planned?"></div><div class="metric-input"><label>Lunch</label><input data-nut="lunch" value="${esc(n.lunch)}" placeholder="Lunch plan"></div><div class="metric-input" style="grid-column:1/-1"><label>Dinner</label><input data-nut="dinner" value="${esc(n.dinner)}" placeholder="Dinner plan"></div></div>`;$$('[data-nut]',el).forEach(i=>i.onchange=e=>{const k=e.target.dataset.nut;state.nutrition[k]=e.target.type==='number'?Number(e.target.value)||0:e.target.value;save();renderNutrition()})}
+function renderFinance(){ensureExtras();const f=state.finance,el=$('#financeCard');if(!el)return;const fields=[['checking','Checking'],['creditCard','Credit card'],['monthlySpend','Month spend'],['monthlyBudget','Month budget'],['investments','Investments'],['retirement','Retirement']];el.innerHTML=`<div class="metric-editor">${fields.map(([k,l])=>`<div class="metric-input"><label>${l}</label><input data-fin="${k}" inputmode="decimal" value="${esc(f[k])}" placeholder="Optional"></div>`).join('')}<div class="metric-input"><label>Next bill</label><input data-fin="nextBill" value="${esc(f.nextBill)}" placeholder="Mortgage, electric…"></div><div class="metric-input"><label>Bill date</label><input data-fin="nextBillDate" type="date" value="${esc(f.nextBillDate)}"></div></div>`;$$('[data-fin]',el).forEach(i=>i.onchange=e=>{state.finance[e.target.dataset.fin]=e.target.value;save()})}
+function snapshotNow(){const ev=todaysEvents(),next=nextEventObj();return{date:today(),events:ev.length,next:next?`${next.start}|${next.name}`:'',family:ev.filter(e=>['Emma','Oliver','Family'].includes(e.who)).length,high:state.tasks.filter(t=>!t.done&&t.priority==='High').length,rain:weather?Math.round(Math.max(...getTodayHourly().map(h=>h.rain||0))):null}}
+function renderChanges(){ensureExtras();const el=$('#changesCard');if(!el)return;const cur=snapshotNow(),base=state.reviewSnapshot;if(!base||base.date!==today()){el.innerHTML='<div class="change-item">No comparison baseline yet today. Click “Mark reviewed” after your morning scan; later changes will appear here.</div>';return}const ch=[];if(cur.events!==base.events)ch.push(`Calendar events: ${base.events} → ${cur.events}.`);if(cur.next!==base.next)ch.push(`Next event changed${cur.next?` to ${cur.next.split('|')[1]} at ${fmtTime(cur.next.split('|')[0])}`:''}.`);if(cur.family!==base.family)ch.push(`Family activities: ${base.family} → ${cur.family}.`);if(cur.high!==base.high)ch.push(`High-priority tasks: ${base.high} → ${cur.high}.`);if(cur.rain!=null&&base.rain!=null&&Math.abs(cur.rain-base.rain)>=15)ch.push(`Peak rain chance changed ${base.rain}% → ${cur.rain}%.`);el.innerHTML=ch.length?ch.map(x=>`<div class="change-item">${esc(x)}</div>`).join(''):'<div class="change-item">No meaningful changes since your last review.</div>'}
+function renderRadar(){ensureExtras();const el=$('#radarCard');if(!el)return;const lat=state.settings.lat??29.1872,lon=state.settings.lon??-82.1401;const src=`https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=in&metricTemp=%C2%B0F&metricWind=mph&zoom=8&overlay=radar&product=ecmwf&level=surface&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`;el.innerHTML=`<iframe class="radar-frame" title="Live weather radar" loading="lazy" src="${src}"></iframe><div class="privacy-note">Radar centers on your saved weather coordinates; if location permission is unavailable, it falls back to the Ocala area.</div>`;$('#openRadar').href=`https://www.windy.com/?${lat},${lon},8`}
+function renderMaintenance(){ensureExtras();const el=$('#maintenanceCard');if(!el)return;const arr=[...state.maintenance].sort((a,b)=>(a.done-b.done)||(a.due||'9999').localeCompare(b.due||'9999'));el.innerHTML=arr.length?arr.map(m=>`<label class="maintenance-row ${!m.done&&m.due&&m.due<today()?'overdue':''}"><input type="checkbox" data-maint="${m.id}" ${m.done?'checked':''}><div><div class="maint-name">${esc(m.name)}</div><div class="maint-meta">${m.due?`Due ${m.due}`:'No due date'}${m.repeat?` · ${esc(m.repeat)}`:''}</div></div><button class="mini-btn delMaint" data-id="${m.id}" type="button">×</button></label>`).join(''):'<div class="empty">Add oil changes, filters, registrations, appointments, subscriptions, or anything easy to forget.</div>';$$('[data-maint]',el).forEach(cb=>cb.onchange=e=>{state.maintenance.find(x=>x.id===e.target.dataset.maint).done=e.target.checked;save();renderMaintenance();renderMasterAttention()});$$('.delMaint',el).forEach(b=>b.onclick=e=>{state.maintenance=state.maintenance.filter(x=>x.id!==e.target.dataset.id);save();renderMaintenance()})}
+function smartAction(kind){const out=$('#smartOutput');let text='';const next=nextEventObj(),wo=todayWorkout();if(kind==='plan'){const big=state.big3.filter(Boolean);text=[next?`Next: ${next.name} at ${fmtTime(next.start)}.`:'No upcoming event today.',big.length?`Big 3: ${big.join('; ')}.`:'Your Big 3 is not filled in.',wo?`Workout: ${wo.name||wo.type}, ${wo.duration||60} min.`:'No workout today.'].join(' ')}else if(kind==='workout'){const b=bestWorkoutWindow(wo?.duration||60);text=wo?(b?`Best weather window for ${wo.name||wo.type}: around ${fmtTime(b.time.slice(11,16))}, about ${Math.round(b.temp)}°F with ${Math.round(b.rain||0)}% rain chance.`:'Workout is scheduled, but live weather is not available yet.'):'No workout is scheduled today.'}else if(kind==='bring'){const p=packingFromEvents();text=p.length?`Bring: ${p.slice(0,8).map(x=>x.item).join(', ')}.`:'Nothing is currently listed in Don’t Forget.'}else if(kind==='forget'){const a=attentionItems();text=a.length?a.map(x=>x.text).join(' '):'Nothing obvious is being flagged by your schedule, tasks, weather, or maintenance.'}else if(kind==='tomorrow'){const ev=state.events.filter(e=>e.date===tomorrowDate()).sort((a,b)=>mins(a.start)-mins(b.start));const tw=getWorkout(tomorrowDate());text=`Tomorrow: ${ev.length?`${ev.length} event${ev.length===1?'':'s'}; first is ${ev[0].name} at ${fmtTime(ev[0].start)}.`:'no saved events.'} ${tw?`Workout: ${tw.name||tw.type}, ${tw.duration||60} min.`:''}`.trim()}else if(kind==='free'){const first=$('#freeTime .free-window');text=first?`Your next useful free window is ${first.textContent.replace(/\s+/g,' ').trim()}.`:'No 30+ minute free window remains in your configured day.'}else if(kind==='news'){const heads=$$('.news-item .news-title').slice(0,5).map(x=>x.textContent.trim());text=heads.length?`Top headlines on your dashboard: ${heads.join(' • ')}`:'News has not loaded yet.'}else if(kind==='market'){text='Use the market panel for current index context. For long-term wealth, prioritize diversified low-cost investing, consistent contributions, and risk control before individual-stock ideas.'}out.textContent=text;out.classList.add('show');out.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function bindExtras(){
+  $('#configureSchool')?.addEventListener('click',configureSchool);$('#configureCommute')?.addEventListener('click',configureCommute);$('#markReviewed')?.addEventListener('click',()=>{state.reviewSnapshot=snapshotNow();save();renderChanges();toast('Review baseline saved')});$('#addMaintenance')?.addEventListener('click',()=>{ensureExtras();const name=prompt('Maintenance item:');if(!name)return;const due=prompt('Due date (YYYY-MM-DD), or leave blank:','')??'';const repeat=prompt('Repeat / note (optional):','')??'';state.maintenance.push({id:id(),name:name.trim(),due:due.trim(),repeat:repeat.trim(),done:false});save();renderMaintenance();renderMasterAttention()});$$('[data-smart]').forEach(b=>b.addEventListener('click',()=>smartAction(b.dataset.smart)));$('#editSportsFavs')?.addEventListener('click',()=>{ensureExtras();const v=prompt('Favorite teams, separated by commas. Use names or abbreviations such as Florida, FSU, Bucs, Rays, Magic.',state.sportsFavorites.join(', '));if(v===null)return;state.sportsFavorites=v.split(',').map(x=>x.trim()).filter(Boolean);save();renderSportsScores();renderSportsTicker();renderSportsFavoriteNote();toast('Sports favorites saved')})
+}
+function renderSportsFavoriteNote(){ensureExtras();const el=$('#sportsFavoriteNote');if(el)el.textContent=state.sportsFavorites.length?`Favorites: ${state.sportsFavorites.join(', ')} — matching games are highlighted and moved forward.`:'Add favorite teams to prioritize their games in the ticker and scoreboard.'}
+function isFavoriteGame(g){ensureExtras();const hay=`${g.away} ${g.home}`.toLowerCase();return state.sportsFavorites.some(t=>hay.includes(t.toLowerCase()))}
+
+const NEWS_REFRESH_MS=15*60*1000, SPORTS_REFRESH_MS=60*1000, MARKET_REFRESH_MS=5*60*1000;
+let sportsGames=[], sportsLeague='ALL';
+const leagueDefs=[
+  {code:'NFL',sport:'football',league:'nfl'},
+  {code:'NCAAF',sport:'football',league:'college-football'},
+  {code:'MLB',sport:'baseball',league:'mlb'},
+  {code:'NBA',sport:'basketball',league:'nba'},
+  {code:'WNBA',sport:'basketball',league:'wnba'},
+  {code:'NHL',sport:'hockey',league:'nhl'}
+];
+const newsFeeds={
+  world:'https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en',
+  usa:'https://news.google.com/rss/headlines/section/topic/NATION?hl=en-US&gl=US&ceid=US:en',
+  politics:'https://news.google.com/rss/search?q=US%20politics%20OR%20Congress%20OR%20White%20House&hl=en-US&gl=US&ceid=US:en',
+  florida:'https://news.google.com/rss/search?q=Florida&hl=en-US&gl=US&ceid=US:en',
+  marion:'https://news.google.com/rss/search?q=Ocala%20OR%20%22Marion%20County%20Florida%22&hl=en-US&gl=US&ceid=US:en'
+};
+function timeAgo(v){const d=new Date(v),s=Math.floor((Date.now()-d)/1000);if(!Number.isFinite(s))return'';if(s<3600)return`${Math.max(1,Math.floor(s/60))}m ago`;if(s<86400)return`${Math.floor(s/3600)}h ago`;return`${Math.floor(s/86400)}d ago`}
+function splitSource(title){const m=(title||'').match(/^(.*) - ([^-]+)$/);return m?{title:m[1],source:m[2]}:{title:title||'Headline',source:''}}
+async function fetchRss(feed){const endpoint=`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed)}&count=8`;const r=await fetch(endpoint,{cache:'no-store'});if(!r.ok)throw new Error('headline service unavailable');const data=await r.json();if(data.status&&data.status!=='ok')throw new Error(data.message||'headline service unavailable');return (data.items||[]).slice(0,6)}
+function renderNewsList(target,items,fallbackHref){const el=$(target);if(!el)return;if(!items?.length){el.innerHTML=`<div class="empty">Headlines are temporarily unavailable. <a href="${fallbackHref}" target="_blank" rel="noopener">Open news source</a>.</div>`;return}el.innerHTML=items.slice(0,3).map((item,i)=>{const s=splitSource(item.title);return `<a class="news-item ${i===0?'top-story':''}" href="${esc(item.link||fallbackHref)}" target="_blank" rel="noopener">${i===0?'<span class="news-rank">Top story</span>':''}<div class="news-title">${esc(s.title)}</div><div class="news-meta">${s.source?`<span class="news-badge">${esc(s.source)}</span>`:''}<span>${esc(timeAgo(item.pubDate))}</span></div></a>`}).join('')}
+async function fetchNews(){const jobs=[['#worldNews','world','https://news.google.com/'],['#usaNews','usa','https://news.google.com/'],['#politicsNews','politics','https://news.google.com/search?q=US%20politics'],['#floridaNews','florida','https://news.google.com/search?q=Florida'],['#marionNews','marion','https://news.google.com/search?q=Ocala']];await Promise.all(jobs.map(async([target,key,href])=>{try{renderNewsList(target,await fetchRss(newsFeeds[key]),href)}catch{renderNewsList(target,[],href)}}));markHubRefresh()}
+function gameFromEvent(ev,def){const comp=ev?.competitions?.[0];if(!comp)return null;const teams=comp.competitors||[];const away=teams.find(x=>x.homeAway==='away')||teams[0],home=teams.find(x=>x.homeAway==='home')||teams[1];if(!away||!home)return null;const state=ev.status?.type?.state||comp.status?.type?.state||'pre';const detail=ev.status?.type?.shortDetail||comp.status?.type?.shortDetail||'';return {id:ev.id||id(),league:def.code,state,detail,date:ev.date||'',away:away.team?.shortDisplayName||away.team?.abbreviation||'Away',home:home.team?.shortDisplayName||home.team?.abbreviation||'Home',awayScore:away.score??'',homeScore:home.score??'',url:ev.links?.[0]?.href||'https://www.espn.com/'} }
+async function fetchLeagueScores(def){const url=`https://site.api.espn.com/apis/site/v2/sports/${def.sport}/${def.league}/scoreboard`;const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('score service');const data=await r.json();return (data.events||[]).map(e=>gameFromEvent(e,def)).filter(Boolean)}
+async function fetchSports(){const result=await Promise.allSettled(leagueDefs.map(fetchLeagueScores));sportsGames=result.flatMap(x=>x.status==='fulfilled'?x.value:[]);sportsGames.sort((a,b)=>{const rank={in:0,post:1,pre:2};return (rank[a.state]??3)-(rank[b.state]??3)||new Date(a.date)-new Date(b.date)});renderSportsTicker();renderSportsScores();markHubRefresh()}
+function scoreText(g){if(g.state==='pre')return g.detail||new Date(g.date).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return `${g.awayScore}–${g.homeScore}`}
+function tickerItem(g){return `<a class="ticker-item ${g.state==='in'?'live':g.state==='post'?'final':''}" href="${esc(g.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="league">${esc(g.league)}</span><span>${esc(g.away)} ${esc(g.awayScore)} · ${esc(g.home)} ${esc(g.homeScore)}</span><span class="score-state">${esc(g.detail||'')}</span></a>`}
+function renderSportsTicker(){const el=$('#sportsTicker');if(!el)return;let games=sportsGames.filter(g=>g.state==='in');if(!games.length)games=sportsGames.filter(g=>g.state!=='post').slice(0,12);if(!games.length)games=sportsGames.slice(0,12);games=[...games].sort((a,b)=>(isFavoriteGame(b)-isFavoriteGame(a))).slice(0,8);if(!games.length){el.innerHTML='<div class="ticker-item"><span class="league">Scores</span><span>Live score feed unavailable — open ESPN from the sports card.</span></div>';el.style.animation='none';return}const html=games.map(tickerItem).join('');el.innerHTML=html+html;el.style.animation=''}
+function renderLeagueFilters(){const el=$('#leagueFilters');if(!el)return;el.innerHTML=['ALL',...leagueDefs.map(x=>x.code)].map(code=>`<button class="filter-chip ${sportsLeague===code?'active':''}" data-league="${code}">${code==='ALL'?'All':code}</button>`).join('');$$('[data-league]',el).forEach(b=>b.onclick=()=>{sportsLeague=b.dataset.league;renderLeagueFilters();renderSportsScores()})}
+function renderSportsScores(){renderLeagueFilters();renderSportsFavoriteNote();const el=$('#sportsScores');if(!el)return;let arr=sportsLeague==='ALL'?sportsGames:sportsGames.filter(g=>g.league===sportsLeague);arr=[...arr].sort((a,b)=>(isFavoriteGame(b)-isFavoriteGame(a)));arr=arr.slice(0,12);if(!arr.length){el.innerHTML='<div class="empty">No games are listed for this league right now, or the live feed is unavailable.</div>';return}el.innerHTML=arr.map(g=>`<a class="score-row ${isFavoriteGame(g)?'favorite':''}" href="${esc(g.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><div class="score-league">${isFavoriteGame(g)?'★ ':''}${esc(g.league)}</div><div><div class="score-matchup">${esc(g.away)} @ ${esc(g.home)}</div><div class="score-detail">${esc(g.detail||'')}</div></div><div class="score-num ${g.state==='in'?'live':''}">${esc(scoreText(g))}</div></a>`).join('')}
+const MARKET_SYMBOLS=[
+  {symbol:'SPY',name:'S&P 500 ETF'},{symbol:'QQQ',name:'Nasdaq-100 ETF'},{symbol:'DIA',name:'Dow 30 ETF'},
+  {symbol:'IWM',name:'Russell 2000 ETF'},{symbol:'VTI',name:'Total U.S. Market'},{symbol:'AAPL',name:'Apple'},
+  {symbol:'MSFT',name:'Microsoft'},{symbol:'NVDA',name:'NVIDIA'},{symbol:'AMZN',name:'Amazon'}
+];
+let marketLoading=false;
+function yahooChartUrl(symbol){return`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=5m&range=1d&includePrePost=false&events=div%2Csplits`}
+async function fetchJsonWithTimeout(url,ms=6500){const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),ms);try{const r=await fetch(url,{cache:'no-store',signal:ctl.signal});if(!r.ok)throw new Error(`HTTP ${r.status}`);return await r.json()}finally{clearTimeout(timer)}}
+async function fetchYahooSymbol(symbol){const raw=yahooChartUrl(symbol);const attempts=[raw,`https://api.allorigins.win/raw?url=${encodeURIComponent(raw)}`];let lastErr=null;for(const url of attempts){try{const data=await fetchJsonWithTimeout(url);const result=data?.chart?.result?.[0];if(result?.meta?.regularMarketPrice!=null)return result;lastErr=new Error(data?.chart?.error?.description||'No quote returned')}catch(e){lastErr=e}}throw lastErr||new Error('Quote unavailable')}
+function cleanSeries(result){const c=result?.indicators?.quote?.[0]?.close||[];return c.filter(v=>Number.isFinite(v))}
+function sparklineSvg(values,positive=true){if(!values||values.length<2)return'<div style="height:38px"></div>';const w=180,h=38,p=2,min=Math.min(...values),max=Math.max(...values),span=(max-min)||1;const pts=values.map((v,i)=>`${p+(i/(values.length-1))*(w-p*2)},${h-p-((v-min)/span)*(h-p*2)}`).join(' ');const cls=positive?'var(--green)':'var(--red)';return`<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${cls}" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+function marketCardHtml(info,result){const meta=result.meta||{},price=Number(meta.regularMarketPrice),prev=Number(meta.chartPreviousClose??meta.previousClose),change=Number.isFinite(price)&&Number.isFinite(prev)&&prev?price-prev:NaN,pct=Number.isFinite(change)?change/prev*100:NaN,up=!Number.isFinite(change)||change>=0,series=cleanSeries(result),currency=meta.currency==='USD'?'$':'';const fmt=n=>Number.isFinite(n)?`${currency}${n.toLocaleString(undefined,{minimumFractionDigits:n<10?2:2,maximumFractionDigits:n<1000?2:0})}`:'—';const low=Number(meta.regularMarketDayLow),high=Number(meta.regularMarketDayHigh);return`<a class="market-quote" href="https://finance.yahoo.com/quote/${encodeURIComponent(info.symbol)}/" target="_blank" rel="noopener"><div class="market-quote-head"><div><div class="market-symbol">${esc(info.symbol)}</div><div class="market-name">${esc(info.name)}</div></div><span class="news-badge">Yahoo</span></div><div class="market-price">${fmt(price)}</div><div class="market-change ${up?'up':'down'}">${Number.isFinite(change)?`${up?'+':''}${change.toFixed(2)} (${up?'+':''}${pct.toFixed(2)}%)`:'Change unavailable'}</div>${sparklineSvg(series,up)}<div class="market-mini-meta"><span>Low ${fmt(low)}</span><span>High ${fmt(high)}</span></div></a>`}
+function marketFallbackCard(info){return`<a class="market-quote" href="https://finance.yahoo.com/quote/${encodeURIComponent(info.symbol)}/" target="_blank" rel="noopener"><div class="market-quote-head"><div><div class="market-symbol">${esc(info.symbol)}</div><div class="market-name">${esc(info.name)}</div></div><span class="news-badge">Open ↗</span></div><div class="market-price">Quote unavailable</div><div class="market-change">Open Yahoo Finance for the current price.</div><div style="height:43px"></div></a>`}
+async function fetchMarkets(){if(marketLoading)return;marketLoading=true;const host=$('#marketWidget'),status=$('#marketDataStatus'),stamp=$('#marketRefreshStamp');if(!host){marketLoading=false;return}status.textContent='Refreshing market quotes…';host.innerHTML='<div class="empty">Loading market quotes…</div>';const results=await Promise.allSettled(MARKET_SYMBOLS.map(async info=>({info,result:await fetchYahooSymbol(info.symbol)})));let ok=0;const cards=results.map((r,i)=>{if(r.status==='fulfilled'){ok++;return marketCardHtml(r.value.info,r.value.result)}return marketFallbackCard(MARKET_SYMBOLS[i])});host.innerHTML=`<div class="market-grid">${cards.join('')}</div>`;status.innerHTML=ok===MARKET_SYMBOLS.length?'<b>Live/delayed quotes loaded</b>':ok?`<b>${ok}/${MARKET_SYMBOLS.length} quotes loaded</b> · remaining cards link directly to Yahoo Finance`:'<b>Browser blocked live quote requests.</b> Every card still opens its current Yahoo Finance quote.';stamp.textContent=`Updated ${new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(new Date())}`;marketLoading=false}
+function markHubRefresh(){const el=$('#hubRefreshStamp');if(el)el.textContent=`Updated ${new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(new Date())}`}
+function refreshHub(){fetchNews();fetchSports();fetchMarkets()}
+
+function renderAll(){ensureExtras();updateHeader();renderBriefing();renderGlance();renderWeather();renderAlerts();renderTimeline();renderCalendar();renderNext();renderWorkout();renderFamily();renderPacking();renderBig3();renderChecklist();renderTasks();renderFreeTime();renderUpcoming();renderTomorrow();renderQuickLinks();renderMasterAttention();renderSchool();renderCommute();renderEmailIntelligence();renderNutrition();renderFinance();renderChanges();renderRadar();renderMaintenance();renderSportsFavoriteNote()}
+function seedDemo(){const d=today(),tom=tomorrowDate();state.events=[
+{id:id(),date:d,start:'09:30',end:'10:15',name:'Department Meeting',category:'Work',who:'Me',location:'Main Office',drive:0,notes:'Laptop, notes'},
+{id:id(),date:d,start:'17:30',end:'19:00',name:'Cheer Practice',category:'Family',who:'Emma',location:'Practice Field',drive:21,notes:'Cheer bag, water bottle, shoes'},
+{id:id(),date:tom,start:'15:30',end:'16:15',name:'Dentist',category:'Appointment',who:'Oliver',location:'Dental Office',drive:18,notes:'Insurance card'}];
+state.workouts=[{id:id(),date:d,type:'Cycling',name:'60-Minute Endurance Ride',duration:60,start:'16:00',target:'Easy aerobic effort'},{id:id(),date:tom,type:'Strength',name:'Full Body Strength',duration:60,start:'06:30',target:'Controlled effort'}];
+state.tasks=[{id:id(),name:'Finish lesson materials',bucket:'Today',priority:'High',due:d,category:'Work',notes:'',done:false},{id:id(),name:'Grade binder checks',bucket:'Today',priority:'Normal',due:d,category:'School',notes:'',done:false},{id:id(),name:'Order household supplies',bucket:'This Week',priority:'Low',due:'',category:'Personal',notes:'',done:false}];state.big3=['Finish lesson materials','Grade binder checks','Complete workout'];save();renderAll();toast('Demo day loaded')}
+// ICS import: intentionally lightweight, handles standard DTSTART/DTEND/SUMMARY/LOCATION/DESCRIPTION.
+function unfoldIcs(text){return text.replace(/\r?\n[ \t]/g,'')}
+function parseIcsDate(v){v=v.replace(/^.*:/,'');if(/^\d{8}T\d{6}Z?$/.test(v)){return {date:`${v.slice(0,4)}-${v.slice(4,6)}-${v.slice(6,8)}`,time:`${v.slice(9,11)}:${v.slice(11,13)}`}}if(/^\d{8}$/.test(v))return{date:`${v.slice(0,4)}-${v.slice(4,6)}-${v.slice(6,8)}`,time:'00:00'};return null}
+function importIcs(text){const blocks=unfoldIcs(text).split('BEGIN:VEVENT').slice(1).map(x=>x.split('END:VEVENT')[0]);let added=0;blocks.forEach(b=>{const lines=b.split(/\r?\n/);const get=k=>{const l=lines.find(x=>x.startsWith(k));return l?l.slice(l.indexOf(':')+1).replace(/\\n/g,' ').replace(/\\,/g,','):''};const ds=lines.find(x=>x.startsWith('DTSTART'));const de=lines.find(x=>x.startsWith('DTEND'));if(!ds)return;const s=parseIcsDate(ds),e=de?parseIcsDate(de):null;if(!s)return;state.events.push({id:id(),date:s.date,start:s.time,end:e?.time||s.time,name:get('SUMMARY')||'Calendar event',category:'Personal',who:'Me',location:get('LOCATION'),drive:0,notes:get('DESCRIPTION')});added++});save();renderAll();toast(`${added} calendar ${added===1?'event':'events'} imported`)}
+// events
+$('#addEventBtn').onclick=$('#calendarAddLink').onclick=()=>{ $('#evDate').value=today(); openModal('#eventModal')};$('#saveEvent').onclick=()=>{if(!$('#evName').value.trim()||!$('#evDate').value||!$('#evStart').value){toast('Event needs a name, date, and start time');return}state.events.push({id:id(),name:$('#evName').value.trim(),date:$('#evDate').value,start:$('#evStart').value,end:$('#evEnd').value||$('#evStart').value,category:$('#evCategory').value,who:$('#evWho').value,location:$('#evLocation').value.trim(),drive:Number($('#evDrive').value)||0,notes:$('#evNotes').value.trim()});save();closeModals();renderAll();['#evName','#evStart','#evEnd','#evLocation','#evDrive','#evNotes'].forEach(x=>$(x).value='');toast('Event saved')};
+$('#addWorkoutBtn').onclick=$('#editWorkoutLink').onclick=()=>{$('#woDate').value=today();openModal('#workoutModal')};$('#saveWorkout').onclick=()=>{if(!$('#woDate').value){toast('Choose a date');return}state.workouts=state.workouts.filter(w=>w.date!==$('#woDate').value);state.workouts.push({id:id(),date:$('#woDate').value,type:$('#woType').value,name:$('#woName').value.trim()||$('#woType').value,duration:Number($('#woDuration').value)||0,start:$('#woStart').value,target:$('#woTarget').value.trim()});save();closeModals();renderAll();toast('Workout scheduled')};
+$('#addTaskBtn').onclick=()=>{$('#taskDue').value=today();openModal('#taskModal')};$('#saveTask').onclick=()=>{if(!$('#taskName').value.trim()){toast('Enter a task');return}state.tasks.push({id:id(),name:$('#taskName').value.trim(),bucket:$('#taskBucket').value,priority:$('#taskPriority').value,due:$('#taskDue').value,category:$('#taskCategory').value,notes:$('#taskNotes').value.trim(),done:false});save();closeModals();renderAll();$('#taskName').value='';$('#taskNotes').value='';toast('Task added')};
+$('#addPackBtn').onclick=()=>openModal('#packModal');$('#savePack').onclick=()=>{if(!$('#packItem').value.trim()){toast('Enter an item');return}state.packing.push({id:id(),item:$('#packItem').value.trim(),for:$('#packFor').value.trim()});save();closeModals();renderPacking();$('#packItem').value='';$('#packFor').value='';toast('Added')};
+$('#resetChecklist').onclick=()=>{state.checklist.forEach(x=>x.done=false);state.checklistDate=today();save();renderChecklist();toast('Checklist reset')};
+$('#importIcsBtn').onclick=()=>$('#icsFile').click();$('#icsFile').onchange=async e=>{const f=e.target.files[0];if(f)importIcs(await f.text());e.target.value=''};
+$('#demoBtn').onclick=seedDemo;$('#refreshWeather').onclick=()=>fetchWeather(false);
+$('#themeBtn').onclick=()=>{state.settings.theme=currentTheme()==='dark'?'light':'dark';save();applyTheme()};
+$('#settingsBtn').onclick=()=>{const s=state.settings;$('#setName').value=s.name;$('#setBuffer').value=s.buffer;$('#setDayStart').value=s.dayStart;$('#setDayEnd').value=s.dayEnd;$('#setLocationLabel').value=s.locationLabel||'Current location';$('#setChild1').value=s.child1;$('#setChild2').value=s.child2;openModal('#settingsModal')};
+$('#useLocationBtn').onclick=async()=>{await fetchWeather(true);$('#setLocationLabel').value=state.settings.locationLabel;toast(weather?'Location updated':'Location not available')};
+$('#saveSettings').onclick=()=>{state.settings.name=$('#setName').value.trim()||'Billy';state.settings.buffer=Number($('#setBuffer').value)||0;state.settings.dayStart=$('#setDayStart').value||'06:00';state.settings.dayEnd=$('#setDayEnd').value||'21:00';state.settings.child1=$('#setChild1').value.trim()||'Emma';state.settings.child2=$('#setChild2').value.trim()||'Oliver';save();closeModals();renderAll();toast('Settings saved')};
+$('#clearData').onclick=()=>{if(confirm('Clear all My Day local data on this browser?')){state=structuredClone(initial);save();closeModals();renderAll();toast('Local data cleared')}};
+$('#gmailSetup').onclick=()=>{openModal('#settingsModal');toast('OAuth connection settings are documented here')};
+$$('.modalClose').forEach(b=>b.onclick=closeModals);$$('.modal-wrap').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModals()}));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModals()});
+
+$('#refreshHub').onclick=refreshHub;$('#refreshSportsTop').onclick=fetchSports;$('#refreshMarkets').onclick=fetchMarkets;
+setInterval(fetchSports,SPORTS_REFRESH_MS);setInterval(fetchNews,NEWS_REFRESH_MS);setInterval(fetchMarkets,MARKET_REFRESH_MS);
+
+ensureExtras();bindExtras();applyTheme();renderAll();updateHeader();setInterval(()=>{updateHeader();renderNext();renderAlerts();renderMasterAttention();renderSchool();renderCommute()},30000);fetchWeather(false);refreshHub();
+
+// Progressive Web App support: installable when hosted over HTTPS.
+let deferredInstallPrompt=null;
+const installBtn=document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredInstallPrompt=e;
+  if(installBtn) installBtn.style.display='inline-flex';
+});
+if(installBtn) installBtn.addEventListener('click',async()=>{
+  if(!deferredInstallPrompt){
+    toast('On iPhone/iPad: Share → Add to Home Screen');
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  try{await deferredInstallPrompt.userChoice}catch{}
+  deferredInstallPrompt=null;
+  installBtn.style.display='none';
+});
+window.addEventListener('appinstalled',()=>{
+  deferredInstallPrompt=null;
+  if(installBtn) installBtn.style.display='none';
+  toast('My Day installed');
+});
+if('serviceWorker' in navigator && location.protocol !== 'file:'){
+}
+
+</script>
+
+<script>
+(function(){
+  const validViews=new Set(['home','settings','finance','news']);
+  function routeName(){const v=(location.hash||'#home').slice(1).split('?')[0];return validViews.has(v)?v:'home'}
+  function fillSettingsPage(){
+    if(typeof state==='undefined')return; if(typeof ensureExtras==='function')ensureExtras(); const s=state.settings||{};
+    const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v??''};
+    set('pageName',s.name);set('pageBuffer',s.buffer);set('pageDayStart',s.dayStart);set('pageDayEnd',s.dayEnd);set('pageChild1',s.child1);set('pageChild2',s.child2);set('pageTheme',s.theme||'system');set('pageCommute',s.normalCommute||0);set('pageHome',s.homeLocation||'');set('pageWork',s.workLocation||'');set('pageLocationLabel',s.locationLabel||'Current location');set('pageSportsFavs',(state.sportsFavorites||[]).join(', '));
+    set('pageSchoolBlocks',(state.schoolBlocks||[]).map(b=>`${b.start}|${b.end}|${b.name}`).join('\n'));
+  }
+  function renderFinancePage(){
+    if(typeof state==='undefined')return;if(typeof ensureExtras==='function')ensureExtras();const f=state.finance||{};const el=document.getElementById('financePageCard');if(!el)return;
+    const fields=[['checking','Checking'],['creditCard','Credit card'],['monthlySpend','Month spend'],['monthlyBudget','Month budget'],['investments','Investments'],['retirement','Retirement']];
+    el.innerHTML=`<div class="metric-editor">${fields.map(([k,l])=>`<div class="metric-input"><label>${l}</label><input data-fin-page="${k}" inputmode="decimal" value="${esc(f[k]||'')}" placeholder="Optional"></div>`).join('')}<div class="metric-input"><label>Next bill</label><input data-fin-page="nextBill" value="${esc(f.nextBill||'')}" placeholder="Mortgage, electric…"></div><div class="metric-input"><label>Bill date</label><input data-fin-page="nextBillDate" type="date" value="${esc(f.nextBillDate||'')}"></div></div>`;
+    el.querySelectorAll('[data-fin-page]').forEach(i=>i.addEventListener('change',e=>{state.finance[e.target.dataset.finPage]=e.target.value;save();if(typeof renderFinance==='function')renderFinance()}));
+  }
+  async function refreshFinancePageMarkets(){
+    const host=document.getElementById('financeMarketWidget'),status=document.getElementById('financeMarketStatus'),stamp=document.getElementById('financeMarketStamp');if(!host||typeof MARKET_SYMBOLS==='undefined')return;
+    status.textContent='Refreshing market quotes…';host.innerHTML='<div class="empty">Loading market quotes…</div>';
+    const results=await Promise.allSettled(MARKET_SYMBOLS.map(async info=>({info,result:await fetchYahooSymbol(info.symbol)})));let ok=0;
+    const cards=results.map((r,i)=>{if(r.status==='fulfilled'){ok++;return marketCardHtml(r.value.info,r.value.result)}return marketFallbackCard(MARKET_SYMBOLS[i])});
+    host.innerHTML=`<div class="market-grid">${cards.join('')}</div>`;status.innerHTML=ok?`<b>${ok}/${MARKET_SYMBOLS.length} quotes loaded</b>`:'<b>Live quotes were blocked.</b> Each card still opens Yahoo Finance.';stamp.textContent=`Updated ${new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(new Date())}`;
+  }
+  function applyRoute(){
+    const v=routeName();document.body.dataset.view=v;document.querySelectorAll('[data-route]').forEach(a=>a.classList.toggle('active',a.dataset.route===v));
+    if(v==='settings')fillSettingsPage();if(v==='finance'){renderFinancePage();refreshFinancePageMarkets()}if(v==='news'&&typeof refreshHub==='function')refreshHub();
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  window.addEventListener('hashchange',applyRoute);
+  document.addEventListener('DOMContentLoaded',()=>{
+    document.getElementById('settingsBtn')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();location.hash='settings'},true);
+    document.getElementById('pageSaveSettings')?.addEventListener('click',()=>{
+      ensureExtras();const get=id=>document.getElementById(id)?.value??'';
+      state.settings.name=get('pageName').trim()||'Billy';state.settings.buffer=Math.max(0,Number(get('pageBuffer'))||0);state.settings.dayStart=get('pageDayStart')||'06:00';state.settings.dayEnd=get('pageDayEnd')||'21:00';state.settings.child1=get('pageChild1').trim()||'Emma';state.settings.child2=get('pageChild2').trim()||'Oliver';state.settings.theme=get('pageTheme')||'system';state.settings.normalCommute=Math.max(0,Number(get('pageCommute'))||0);state.settings.homeLocation=get('pageHome').trim();state.settings.workLocation=get('pageWork').trim();state.sportsFavorites=get('pageSportsFavs').split(',').map(x=>x.trim()).filter(Boolean);
+      state.schoolBlocks=get('pageSchoolBlocks').split(/\n/).map(line=>{const [start,end,...name]=line.split('|').map(x=>x.trim());return start&&end&&name.length?{start,end,name:name.join(' | ')}:null}).filter(Boolean);save();applyTheme();renderAll();fillSettingsPage();toast('Settings saved');
+    });
+    document.getElementById('pageUseLocation')?.addEventListener('click',async()=>{await fetchWeather(true);fillSettingsPage();toast('Location updated')});
+    document.getElementById('financeRefreshBtn')?.addEventListener('click',refreshFinancePageMarkets);
+    document.getElementById('exportData')?.addEventListener('click',()=>{ensureExtras();const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`my-day-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Backup downloaded')});
+    document.getElementById('importDataBtn')?.addEventListener('click',()=>document.getElementById('importDataFile')?.click());
+    document.getElementById('importDataFile')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||typeof data!=='object')throw new Error();localStorage.setItem(STORE,JSON.stringify(data));location.reload()}catch{alert('That file is not a valid My Day backup.')}});
+    document.getElementById('printPage')?.addEventListener('click',()=>window.print());
+    document.getElementById('pageClearData')?.addEventListener('click',()=>{if(confirm('Reset all My Day information stored in this browser?')){localStorage.removeItem(STORE);location.hash='home';location.reload()}});
+    applyRoute();
+  });
+})();
+</script>
+
+</body>
+</html>
